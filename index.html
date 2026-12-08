@@ -18,6 +18,7 @@ nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:
 .drop.over,.drop:hover{border-color:var(--green);background:var(--soft)}
 .drop b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 .btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--green);color:#fff}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
 .btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5}
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:var(--ink);color:#fff}
 textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
@@ -28,9 +29,10 @@ textarea.sql{font-family:monospace;direction:ltr;text-align:left}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
 th{background:var(--soft);position:sticky;top:0}
 .msg{padding:10px 14px;border-radius:10px;margin-top:10px;background:var(--soft);color:var(--green)}.msg.err{background:#f7e3df;color:var(--red)}
-.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.part{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.part{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .part small{color:var(--muted);display:block}
+.part-acts{display:flex;gap:6px;flex-wrap:wrap}
 .muted{color:var(--muted);font-size:14px}h2{margin:0 0 12px;font-size:18px}
 .hist li{margin-bottom:4px}
 </style>
@@ -46,17 +48,17 @@ th{background:var(--soft);position:sticky;top:0}
 
 <div class="card" id="cmdCard" hidden>
  <div class="tabs"><button class="btn o on" data-m="text">اكتب طلبك</button><button class="btn o" data-m="sql">SQL</button></div>
- <textarea id="cmd" placeholder="مثال: شيل اللي راتبه أقل من 15 ألف وقسّم الباقي بين نورة وعنود"></textarea>
+ <textarea id="cmd" placeholder="مثال: شيل اللي رواتبهم اقل من 15000"></textarea>
  <div class="row chips" id="chips"></div>
  <div class="row"><button class="btn" id="run">نفّذ</button><span class="muted" id="cols"></span></div>
  <div id="out"></div>
 </div>
 
 <div class="card" id="partsCard" hidden><h2>الملفات الناتجة</h2><div class="parts" id="parts"></div>
- <div class="row"><button class="btn" id="dlAll">حمّل الكل في ملف واحد (أوراق منفصلة)</button></div></div>
+ <div class="row"><button class="btn" id="dlAll">حمّل الكل في ملف واحد (أوراق منفصلة)</button><button class="btn o" id="copyAllParts">انسخ كل الأجزاء</button></div></div>
 
 <div class="card" id="prevCard" hidden><h2 id="prevTitle">البيانات</h2><div class="tbl" id="prev"></div>
- <div class="row"><button class="btn o" id="dlCur">حمّل الجدول الحالي</button><button class="btn o" id="copy">انسخ الجدول</button></div>
+ <div class="row"><button class="btn o" id="dlCur">حمّل الجدول الحالي</button><button class="btn o" id="copy">انسخ الجدول</button><button class="btn o" id="shareCur">أرسل الجدول</button></div>
  <h2 style="margin-top:16px">سجل الطلبات</h2><ol class="hist muted" id="hist"></ol></div>
 </div>
 
@@ -89,7 +91,8 @@ function pickSheet(){
   render();chips();save();
 }
 $("reset").onclick=()=>{rows=original.slice();parts=[];$("partsCard").hidden=true;render();say("رجعت البيانات للأصل")};
-const headers=()=>Object.keys(rows[0]||original[0]||{});
+const headersOf=list=>Object.keys((list&&list[0])||rows[0]||original[0]||{});
+const headers=()=>headersOf(rows);
 
 /* ---------- عرض ---------- */
 function render(){
@@ -100,9 +103,17 @@ function render(){
     rows.slice(0,300).map(r=>`<tr>${h.map(x=>`<td>${fmt(r[x])}</td>`).join("")}</tr>`).join("")}</tbody></table>`+
     (rows.length>300?`<p class="muted" style="padding:8px">يعرض أول 300 صف فقط، والتحميل فيه كل الصفوف</p>`:"");
   $("partsCard").hidden=!parts.length;
-  $("parts").innerHTML=parts.map((p,i)=>`<div class="part"><div><b>${p.name}.xlsx</b><small>${p.rows.length} صف</small></div><button class="btn o" onclick="dl(${i})">تحميل</button></div>`).join("");
+  $("parts").innerHTML=parts.map((p,i)=>`
+    <div class="part">
+      <div><b>${p.name}.xlsx</b><small>${p.rows.length} صف</small></div>
+      <div class="part-acts">
+        <button class="btn sm o" onclick="copyPart(${i})">نسخ</button>
+        <button class="btn sm" onclick="sendPart(${i})">إرسال</button>
+        <button class="btn sm o" onclick="dl(${i})">تحميل</button>
+      </div>
+    </div>`).join("");
 }
-const fmt=v=>v instanceof Date?v.toLocaleDateString("ar-SA"):String(v);
+const fmt=v=>v instanceof Date?v.toLocaleDateString("ar-SA"):String(v??"");
 function say(t,err){$("out").innerHTML=`<div class="msg ${err?"err":""}">${t}</div>`}
 function chips(){
   const h=headers(), n=h.find(c=>isNum(original.map(r=>r[c])))||h[0];
@@ -110,7 +121,10 @@ function chips(){
   $("chips").innerHTML=ex.map(e=>`<button>${e}</button>`).join("");
   $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("cmd").value=b.textContent});
 }
-const isNum=a=>a.filter(v=>v!=="").length&&a.filter(v=>v!=="").every(v=>!isNaN(toNum(v)));
+const isNum=a=>{
+  const vals=a.filter(v=>String(v??"").trim()!=="");
+  return vals.length>0 && vals.some(v=>!isNaN(toNum(v)));
+};
 
 /* ---------- تبويب ---------- */
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
@@ -145,23 +159,31 @@ const norm=s=>String(s).toLowerCase()
   .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
   .replace(/[ًٌٍَُِّْـ]/g,"").trim();
 
-const stem=w=>{
-  w=norm(w).replace(/^(وال|بال|لل|فال|ال|و|ب|ل)(?=..)/,"");
-  w=w.replace(/(اتهم|اتهن|كما|هما|هم|هن|كم|كن|نا|ها|ات|ين|ون|يه|ه|ي|ك)$/,"");
-  return w;
-};
+function canonical(w){
+  let s=norm(w)
+    .replace(/^(وال|بال|لل|فال|ال|و|ب|ل)(?=..)/,"")
+    .replace(/(اتهم|اتهن|كما|هما|هم|هن|كم|كن|نا|ها|ات|ين|ون|يه|ه|ي|ك)$/,"");
+  if(/^ر[وا]تب/.test(s)) return "راتب";
+  return s;
+}
 
 function toNum(v){
-  if(typeof v==="number")return v;
-  let s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،\s]/g,"");
-  return s===""?NaN:Number(s);
+  if(typeof v==="number") return Number.isFinite(v)?v:NaN;
+  let s=String(v??"")
+    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[٬,،\sريالر\.س$]/g,"")
+    .trim();
+  if(s===""||s==="-") return NaN;
+  const n=Number(s);
+  return Number.isFinite(n)?n:NaN;
 }
 
 function parseNum(s){
-  s=norm(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  const m=s.match(/(-?\d+(?:\.\d+)?)\s*(الف|الاف|الوف|ك|k|مليون|ملايين|م)?/);
+  const t=norm(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,،]/g,"");
+  const m=t.match(/(-?\d+(?:\.\d+)?)\s*(الف|الاف|الوف|ك|k|مليون|ملايين|م)?/);
   if(!m)return null;
-  let n=+m[1];
+  let n=Number(m[1]);
+  if(!Number.isFinite(n))return null;
   if(/^(الف|الاف|الوف|ك|k)$/.test(m[2]||""))n*=1000;
   if(/^(مليون|ملايين|م)$/.test(m[2]||""))n*=1e6;
   return n;
@@ -175,36 +197,44 @@ const words={
 
 function findCol(text){
   const t=norm(text), h=headers();
-  let best=null, score=0;
   for(const c of h){
-    const nc=norm(c).replace(/^ال/,"");
-    if(nc && t.includes(nc) && nc.length>score){best=c;score=nc.length+10;}
+    const nc=norm(c), sc=canonical(c);
+    if((nc && t.includes(nc)) || (sc && t.includes(sc))) return c;
   }
-  if(best)return best;
-  const toks=t.split(/\s+/).map(stem).filter(k=>k.length>=2);
+  const toks=t.split(/[\s،,.\-()]+/).map(canonical).filter(k=>k.length>=2);
   for(const c of h){
-    const sc=stem(c);
-    if(sc.length>=2 && toks.some(k=>k===sc || (k.length>=3 && (k.includes(sc)||sc.includes(k))))){
-      return c;
-    }
+    const cc=canonical(c);
+    if(cc.length>=2 && toks.includes(cc)) return c;
+  }
+  for(const c of h){
+    const cc=canonical(c);
+    if(cc.length>=3 && toks.some(k=>k.startsWith(cc)||cc.startsWith(k))) return c;
   }
   return null;
 }
 
 function findCols(text){
-  const t=norm(text), toks=t.split(/\s+/).map(stem);
+  const t=norm(text), toks=t.split(/[\s،,.\-()]+/).map(canonical);
   return headers().filter(c=>{
-    const nc=norm(c).replace(/^ال/,""), sc=stem(c);
-    return t.includes(nc) || toks.includes(sc);
+    const nc=norm(c), cc=canonical(c);
+    return (nc && t.includes(nc)) || (cc && (t.includes(cc) || toks.includes(cc)));
   });
 }
 
 function cmp(a,op,b){
-  const na=toNum(a), nb=typeof b==="number"?b:toNum(b), num=!isNaN(na)&&!isNaN(nb);
-  if(op==="contains")return norm(a).includes(norm(b));
-  if(op==="="||op==="!="){const eq=num?na===nb:norm(a)===norm(b);return op==="="?eq:!eq;}
-  if(!num)return false;
-  return op==="<"?na<nb:op===">"?na>nb:op==="<="?na<=nb:na>=nb;
+  if(op==="contains") return norm(a).includes(norm(b));
+  if(op==="="||op==="!="){
+    const na=toNum(a), nb=typeof b==="number"?b:toNum(b);
+    const eq=(!isNaN(na)&&!isNaN(nb)) ? na===nb : norm(a)===norm(b);
+    return op==="="?eq:!eq;
+  }
+  const na=toNum(a), nb=typeof b==="number"?b:toNum(b);
+  if(isNaN(na)||isNaN(nb)) return false;
+  if(op==="<") return na<nb;
+  if(op===">") return na>nb;
+  if(op==="<=") return na<=nb;
+  if(op===">=") return na>=nb;
+  return false;
 }
 
 function parseCond(s){
@@ -246,21 +276,18 @@ function runText(q){
 function step(s){
   const t=norm(s.replace(/ّ/g,""));
 
-  // حذف المكرر
   if(/مكرر|تكرار|المتكرر|مكرره|مكررات|دوبليكيت/.test(t)){
     const c=findCol(s);const seen=new Set(),b=rows.length;
     rows=rows.filter(r=>{const k=c?norm(r[c]):JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true});
     return `حذفت ${b-rows.length} مكرر`;
   }
 
-  // حذف الفاضي
   if(/(فاضي|فارغ|الفاضيه|الفارغه|فاضيه|فارغه|خالي|خاليه|فاضيين|فارغين)/.test(t)&&/(احذف|شيل|امسح|طير|ابعد|استبعد)/.test(t)){
     const c=findCol(s),b=rows.length;
     rows=rows.filter(r=>c?String(r[c]).trim()!=="":Object.values(r).some(v=>String(v).trim()!==""));
     return `حذفت ${b-rows.length} صف فاضي`;
   }
 
-  // حذف أو إبقاء بشرط
   if(/(احذف|شيل|امسح|طير|ابعد|استبعد|خل|خلي|ابق|اعرض|فلتر|صف|طلع|هات|بس اللي|بس الي|اللي|الي)/.test(t)&&/(اللي|الي|الذي|التي|اذا|لو|اقل|اكثر|اكبر|اصغر|تحت|فوق|يساوي|فيه|يحتوي|مو|مش|ليس|غير)/.test(t)){
     const c=parseCond(s);
     if(c){
@@ -270,7 +297,6 @@ function step(s){
     }
   }
 
-  // إبقاء أعمدة أو حذف أعمدة
   if(/(عمود|اعمده|الاعمده|خانه|خانات|بس|فقط|لحاله|لحالها)/.test(t)&&/(خل|خلي|ابق|اعرض|احذف|شيل|امسح|طير)/.test(t)){
     const cs=findCols(s);
     if(cs.length){
@@ -279,14 +305,12 @@ function step(s){
     }
   }
 
-  // ترتيب
   if(/(رتب|ترتيب|فرز|صفف|نظم)/.test(t)){
     const c=findCol(s)||headers()[0],desc=/(تنازلي|الاكبر|الاعلى|من الكبير|من الاعلى|عكسي|نزول)/.test(t);
     rows=rows.slice().sort((a,b)=>{const x=toNum(a[c]),y=toNum(b[c]);const r=!isNaN(x)&&!isNaN(y)?x-y:String(a[c]).localeCompare(String(b[c]),"ar");return desc?-r:r});
     return `رتبت حسب ${c} ${desc?"تنازلي":"تصاعدي"}`;
   }
 
-  // أعلى/أقل N
   let m=t.match(/(اعلى|اكبر|اكثر|اقل|اصغر|ادنى|اول|اخر|بدايه|نهايه)\s*(\d+)/);
   if(m){
     const n=+m[2],c=findCol(s);let r=rows.slice();
@@ -295,7 +319,6 @@ function step(s){
     return `أخذت ${m[1]} ${n}`;
   }
 
-  // مجموع/متوسط/عدد
   if(/(مجموع|اجمالي|المجموع|الاجمالي|متوسط|معدل|عدد|كم)/.test(t)&&!/(^|\s)و?(قسم|وزع|اقسم)/.test(t)){
     const c=findCol(s),g=(t.match(/(?:لكل|حسب|على حسب)\s+(\S+)/)||[])[1],gc=g?findCol(g):null;
     const agg=/(متوسط|معدل)/.test(t)?"avg":/(عدد|كم)/.test(t)&&!/(مجموع|اجمالي|المجموع|الاجمالي)/.test(t)?"count":"sum";
@@ -310,7 +333,6 @@ function step(s){
     const v=+f(rows).toFixed(2);return `${name}${c&&agg!=="count"?" "+c:""} = ${v.toLocaleString("ar")}`;
   }
 
-  // توزيع حسب عمود
   if(/(^|\s)و?(وزع|قسم|افصل|فصل|جزئ)/.test(t)&&/(حسب|على كل|لكل|بحسب)/.test(t)&&!/\d/.test(t)){
     const c=findCol(s.split(/حسب|لكل|على كل|بحسب/).pop())||findCol(s);
     if(c){
@@ -320,7 +342,6 @@ function step(s){
     }
   }
 
-  // تقسيم بين أسماء أو على عدد
   if(/(^|\s)و?(قسم|وزع|اقسم|تقسيم|توزيع|فرق|فصل)/.test(t)){
     const after=s.replace(/ّ/g,"").split(/(?:بين|على|لـ|ل\s)/).slice(1).join(" ").trim();
     let n=parseNum(after||t);const wn=norm(after).split(/\s+/).find(w=>words[w]);if(!n&&wn)n=words[wn];
@@ -336,12 +357,77 @@ function step(s){
   return null;
 }
 
-/* ---------- تحميل ونسخ ---------- */
+/* ---------- نسخ وإرسال وتحميل ---------- */
+function rowsToTSV(list){
+  const h=headersOf(list);
+  return [h.join("\t"),...list.map(r=>h.map(c=>fmt(r[c])).join("\t"))].join("\n");
+}
+function rowsToText(title,list){
+  const h=headersOf(list);
+  const lines=[`📌 ${title} (${list.length} صف)`,h.join(" | "),"—".repeat(24)];
+  list.forEach(r=>lines.push(h.map(c=>fmt(r[c])).join(" | ")));
+  return lines.join("\n");
+}
+function partFile(p){
+  const w=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(w,sheetOf(p.rows),"Sheet1");
+  const out=XLSX.write(w,{bookType:"xlsx",type:"array"});
+  return new File([out],p.name+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+async function copyText(txt,msg){
+  try{
+    await navigator.clipboard.writeText(txt);
+  }catch{
+    const ta=document.createElement("textarea");
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();
+  }
+  say(msg||"✓ تم النسخ، الصقه مباشرة");
+}
+async function sendData(title,list,fileObj){
+  const txt=rowsToText(title,list);
+  try{
+    if(navigator.share){
+      const payload={title,text:txt};
+      if(fileObj && navigator.canShare && navigator.canShare({files:[fileObj]})){
+        payload.files=[fileObj];
+      }
+      await navigator.share(payload);
+      say(`✓ تم إرسال «${title}»`);
+      return;
+    }
+  }catch(e){
+    if(e && e.name==="AbortError"){say("تم إلغاء الإرسال");return;}
+  }
+  await copyText(txt,`✓ نسخت «${title}» وفتحت واتساب للإرسال`);
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+}
+
+window.copyPart=async i=>{
+  const p=parts[i];if(!p)return;
+  await copyText(rowsToTSV(p.rows),`✓ نسخت «${p.name}» (${p.rows.length} صف) — الصقه في Excel أو أي محادثة`);
+};
+window.sendPart=async i=>{
+  const p=parts[i];if(!p)return;
+  await sendData(p.name,p.rows,partFile(p));
+};
+$("copyAllParts").onclick=async()=>{
+  const txt=parts.map(p=>rowsToText(p.name,p.rows)).join("\n\n════════════════════\n\n");
+  await copyText(txt,`✓ نسخت كل الملفات الناتجة (${parts.length} ملف)`);
+};
+$("shareCur").onclick=async()=>{
+  const w=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(w,sheetOf(rows),"Sheet1");
+  const out=XLSX.write(w,{bookType:"xlsx",type:"array"});
+  const f=new File([out],fileName+" - معدل.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  await sendData(fileName+" - معدل",rows,f);
+};
+
 function sheetOf(r){return XLSX.utils.json_to_sheet(r)}
 window.dl=i=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,sheetOf(parts[i].rows),"Sheet1");XLSX.writeFile(w,parts[i].name+".xlsx")};
 $("dlAll").onclick=()=>{const w=XLSX.utils.book_new();parts.forEach(p=>XLSX.utils.book_append_sheet(w,sheetOf(p.rows),p.name.slice(0,31).replace(/[\\/?*\[\]:]/g,"")));XLSX.writeFile(w,fileName+" - مقسم.xlsx")};
 $("dlCur").onclick=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,sheetOf(rows),"Sheet1");XLSX.writeFile(w,fileName+" - معدل.xlsx")};
-$("copy").onclick=async()=>{const h=headers();await navigator.clipboard.writeText([h.join("\t"),...rows.map(r=>h.map(c=>fmt(r[c])).join("\t"))].join("\n"));say("✓ نسخت الجدول، الصقه في Excel مباشرة")};
+$("copy").onclick=async()=>{await copyText(rowsToTSV(rows),"✓ نسخت الجدول، الصقه في Excel مباشرة")};
 
 /* ---------- حفظ في الحساب (اختياري) ---------- */
 sb.auth.getUser().then(({data})=>{user=data.user;$("who").textContent=user?"☁ يحفظ في حسابك: "+user.email:"سجّل دخول من الصفحة الرئيسية عشان يتحفظ شغلك"});
