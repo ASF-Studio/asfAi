@@ -4,605 +4,422 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DATA PRO | مستشار البيانات</title>
+<title>DATA PRO | إدارة البيانات</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap');
-
-:root {
- --bg:#f4f6fa;--card:#fff;--text:#17243b;--muted:#8994a7;
- --primary:#2455a4;--border:#e7ebf2;--nav:#142744;
- --green:#15976a;--red:#d94c4c;
-}
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#18243a;--muted:#8490a3;--line:#e8edf4;--blue:#315efb;--nav:#14213d;--green:#159b70;--red:#e45454}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Tajawal,sans-serif}
+body{margin:0;background:var(--bg);font-family:Tajawal,Arial;color:var(--ink)}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:250px;background:var(--nav);color:white;padding:25px 16px;flex-shrink:0}
-.logo{font-size:25px;font-weight:800;letter-spacing:1px;padding:5px 12px 30px}
-.logo span{color:#6eabff}
-.side-label{font-size:11px;color:#8fa3c0;padding:15px 12px 8px}
-.nav{width:100%;border:0;background:transparent;color:#c4d0e1;text-align:right;padding:13px 14px;border-radius:9px;margin:3px 0;font-weight:600}
-.nav:hover,.nav.active{background:#29466f;color:white}
-.nav .ico{margin-left:10px}
-.main{flex:1;min-width:0;padding:30px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
-.topbar h1{font-size:24px;margin:0}
-.topbar p{color:var(--muted);margin:5px 0 0;font-size:13px}
-.status{background:#e2f5eb;color:#138357;padding:8px 14px;border-radius:30px;font-size:12px}
+button{cursor:pointer;border:0}
+.app{min-height:100vh;display:flex}
+.sidebar{width:245px;background:var(--nav);color:white;padding:25px 16px;flex-shrink:0}
+.brand{font-size:25px;font-weight:900;padding:8px 12px 28px;letter-spacing:1px}
+.brand span{color:#6d91ff}
+.nav-label{font-size:11px;color:#8b9ab5;padding:12px}
+.nav{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:9px;color:#cbd4e5;margin:4px 0;text-align:right;width:100%;background:transparent;font-weight:600}
+.nav:hover,.nav.active{background:#263858;color:white}
+.nav.active{border-right:3px solid #7293ff}
+.side-bottom{margin-top:35px;border-top:1px solid #34425e;padding:18px 12px;color:#aebbd0;font-size:12px}
+.main{flex:1;min-width:0}
+.topbar{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.topbar h2{font-size:18px;margin:0}
+.status{font-size:12px;color:var(--green);background:#e8f8f1;padding:8px 12px;border-radius:30px}
+.content{padding:28px;max-width:1500px;margin:auto}
 .page{display:none}.page.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
-.card,.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:19px}
-.card .icon{font-size:23px;margin-bottom:10px}
-.card strong{font-size:25px;display:block}
-.card small{color:var(--muted)}
-.panel{margin-bottom:17px}
-.panel-title{font-size:17px;font-weight:800;margin-bottom:15px}
-.muted{color:var(--muted);font-size:13px}
-.btn{background:var(--primary);color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:700}
-.btn:hover{filter:brightness(.92)}
-.btn.green{background:var(--green)}
-.btn.red{background:var(--red)}
-.btn.light{background:#edf2fa;color:var(--primary)}
-.btn.dark{background:#263c5b}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--primary)}
-label{font-size:13px;font-weight:700;display:block;margin-bottom:7px}
-.field{margin-bottom:14px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.upload{border:2px dashed #cbd7e8;background:#f8faff;border-radius:12px;padding:35px 15px;text-align:center;cursor:pointer}
-.upload:hover{border-color:var(--primary)}
-.upload .big{font-size:38px}
-.table-wrap{overflow:auto;max-height:470px;border:1px solid var(--border);border-radius:9px}
-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
-th,td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:right}
-th{background:#f3f6fb;position:sticky;top:0;z-index:1}
-tr:hover td{background:#f9fbff}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.badge{padding:5px 9px;background:#edf3ff;color:#2455a4;border-radius:20px;font-size:11px}
-.notice{padding:12px 15px;border-radius:8px;background:#eaf4ff;color:#2455a4;margin-bottom:15px;display:none}
-.notice.show{display:block}
-pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow:auto;background:#111d30;color:#d7e6fa;padding:17px;border-radius:9px;font-size:12px;line-height:1.7}
-textarea.code{min-height:200px;direction:ltr;text-align:left;font-family:monospace;background:#111d30;color:#d7e6fa}
-.empty{text-align:center;padding:35px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-@media(max-width:850px){
- .sidebar{width:70px;padding:20px 7px}
- .logo{font-size:15px;padding:8px 2px 25px;text-align:center}
- .logo .full,.side-label,.nav .name{display:none}
- .nav{text-align:center;padding:14px 3px;font-size:18px}
- .nav .ico{margin:0}
- .main{padding:17px}
- .cards{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:500px){
- .main{padding:12px}
- .topbar h1{font-size:19px}
- .cards{gap:8px}
- .card{padding:12px}
- .card strong{font-size:21px}
-}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+.heading h1{font-size:25px;margin:0 0 5px;font-weight:900}
+.heading p{margin:0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:20px}
+.metric{font-size:12px;color:var(--muted)}
+.metric strong{display:block;font-size:28px;margin-top:10px;color:var(--ink)}
+.metric small{color:var(--green);font-size:11px}
+.panel{margin-bottom:18px}
+.panel-title{font-weight:800;font-size:16px;margin-bottom:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{padding:10px 16px;border-radius:8px;font-weight:700;font-size:13px;background:#edf1ff;color:var(--blue)}
+.btn.primary{background:var(--blue);color:white}
+.btn.dark{background:var(--nav);color:white}
+.btn.green{background:#e7f7f0;color:var(--green)}
+.btn.red{background:#fff0f0;color:var(--red)}
+.btn.gray{background:#f0f2f6;color:#58657a}
+.btn:hover{filter:brightness(.97)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:12px;color:#64728a;font-weight:700}
+.field input,.field select,.field textarea,.search{border:1px solid var(--line);border-radius:8px;padding:11px 12px;outline:none;background:white;color:var(--ink);width:100%;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue)}
+.upload{border:2px dashed #cbd5e7;border-radius:12px;padding:45px 20px;text-align:center;background:#fafbff;cursor:pointer}
+.upload:hover{border-color:var(--blue);background:#f4f6ff}
+.upload .symbol{font-size:35px;margin-bottom:10px}
+.upload h3{margin:5px;font-size:17px}
+.upload p{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}
+th{background:#f5f7fb;color:#66738a;font-weight:800;position:sticky;top:0}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right}
+tr:hover td{background:#fafbff}
+.empty{text-align:center;color:var(--muted);padding:45px}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.result{padding:13px;background:#f5f7fb;border-radius:8px;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow:auto}
+.log-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tag{display:inline-block;padding:4px 8px;background:#edf1ff;color:var(--blue);border-radius:5px;font-size:11px}
+.toast{position:fixed;bottom:20px;left:20px;background:#17243e;color:white;padding:13px 20px;border-radius:9px;display:none;z-index:10;box-shadow:0 5px 25px #0002}
+@media(max-width:850px){.sidebar{width:68px;padding:18px 8px}.brand{font-size:0;padding:8px}.brand:after{content:"DP";font-size:20px}.nav{font-size:0;justify-content:center}.nav span{font-size:18px}.nav-label,.side-bottom{display:none}.content{padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.topbar{padding:0 15px}}
+@media(max-width:450px){.cards{grid-template-columns:1fr 1fr}.heading{align-items:flex-start;flex-direction:column}.card{padding:14px}.metric strong{font-size:23px}}
 </style>
 </head>
 <body>
-<div class="layout">
-
+<div class="app">
 <aside class="sidebar">
- <div class="logo">DATA<span> PRO</span></div>
- <div class="side-label">القائمة الرئيسية</div>
- <button class="nav active" data-page="dashboard"><span class="ico">▦</span><span class="name">لوحة التحكم</span></button>
- <button class="nav" data-page="excel"><span class="ico">📊</span><span class="name">إدارة Excel</span></button>
- <button class="nav" data-page="clean"><span class="ico">🧹</span><span class="name">معالجة البيانات</span></button>
- <button class="nav" data-page="split"><span class="ico">✂️</span><span class="name">تقسيم البيانات</span></button>
- <div class="side-label">قواعد البيانات</div>
- <button class="nav" data-page="sql"><span class="ico">⌘</span><span class="name">SQL Studio</span></button>
- <button class="nav" data-page="supabase"><span class="ico">◈</span><span class="name">Supabase</span></button>
- <button class="nav" data-page="settings"><span class="ico">⚙</span><span class="name">الإعدادات</span></button>
+ <div class="brand">DATA <span>PRO</span></div>
+ <div class="nav-label">القائمة الرئيسية</div>
+ <button class="nav active" data-page="home"><span>⌂</span> الرئيسية</button>
+ <button class="nav" data-page="excel"><span>▦</span> إدارة Excel</button>
+ <button class="nav" data-page="process"><span>⚙</span> معالجة البيانات</button>
+ <button class="nav" data-page="distribute"><span>♧</span> توزيع البيانات</button>
+ <button class="nav" data-page="sql"><span>⌘</span> SQL Studio</button>
+ <button class="nav" data-page="supabase"><span>◈</span> Supabase</button>
+ <button class="nav" data-page="history"><span>◷</span> سجل العمليات</button>
+ <div class="side-bottom">DATA PRO<br>منصة إدارة وتحليل البيانات</div>
 </aside>
 
 <main class="main">
- <div class="topbar">
-  <div>
-   <h1 id="pageTitle">لوحة التحكم</h1>
-   <p>مركز إدارة وتحليل البيانات</p>
-  </div>
-  <span class="status">● النظام جاهز</span>
+<header class="topbar">
+ <h2 id="pageTitle">الرئيسية</h2>
+ <span class="status">● النظام جاهز</span>
+</header>
+
+<div class="content">
+
+<section class="page active" id="home">
+ <div class="heading"><div><h1>لوحة التحكم</h1><p>إدارة ملفاتك وبياناتك من مكان واحد.</p></div>
+ <button class="btn primary" onclick="showPage('excel')">＋ استيراد ملف</button></div>
+ <div class="cards">
+  <div class="card metric">إجمالي السجلات<strong id="totalRows">0</strong><small>السجلات الحالية</small></div>
+  <div class="card metric">عدد الأعمدة<strong id="totalCols">0</strong><small>الأعمدة المكتشفة</small></div>
+  <div class="card metric">عمليات التعديل<strong id="operations">0</strong><small>خلال هذه الجلسة</small></div>
+  <div class="card metric">حالة الملف<strong id="fileStatus" style="font-size:17px">لا يوجد ملف</strong><small>حالة البيانات</small></div>
  </div>
+ <div class="panel">
+  <div class="panel-title">ابدأ العمل</div>
+  <div class="grid3">
+   <button class="btn" onclick="showPage('excel')">▦ رفع ملف Excel</button>
+   <button class="btn" onclick="showPage('process')">⚙ معالجة البيانات</button>
+   <button class="btn" onclick="showPage('distribute')">♧ توزيع عشوائي</button>
+  </div>
+ </div>
+ <div class="panel"><div class="panel-title">آخر العمليات</div><div id="homeLogs" class="note">ما فيه عمليات حتى الآن.</div></div>
+</section>
 
- <div id="notice" class="notice"></div>
+<section class="page" id="excel">
+ <div class="heading"><div><h1>إدارة Excel</h1><p>ارفع ملفك وابدأ باستعراض البيانات وتعديلها.</p></div></div>
+ <div class="panel">
+  <label class="upload" for="fileInput" style="display:block">
+   <div class="symbol">📊</div><h3>اضغط هنا لرفع ملف Excel أو CSV</h3>
+   <p>الصيغ المدعومة: XLSX · XLS · CSV</p>
+   <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
+  </label>
+  <div class="row" style="margin-top:15px">
+   <div class="field" style="flex:1"><label>الورقة الحالية</label><select id="sheetSelect" onchange="changeSheet()"><option>لا يوجد ملف</option></select></div>
+   <button class="btn primary" onclick="exportExcel()">⬇ تصدير Excel</button>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">معاينة البيانات <span class="tag" id="rowCount">0 سجل</span></div>
+  <div class="row"><input class="search" id="tableSearch" placeholder="ابحث في جميع البيانات..." oninput="renderTable()" style="max-width:350px"></div>
+  <div class="table-wrap" style="margin-top:14px"><table><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">ارفع ملف Excel لعرض البيانات</td></tr></tbody></table></div>
+ </div>
+</section>
 
- <!-- Dashboard -->
- <section class="page active" id="dashboard">
-  <div class="cards">
-   <div class="card"><div class="icon">📁</div><strong id="statRows">0</strong><small>إجمالي الصفوف</small></div>
-   <div class="card"><div class="icon">▤</div><strong id="statCols">0</strong><small>إجمالي الأعمدة</small></div>
-   <div class="card"><div class="icon">✓</div><strong id="statStatus">جاهز</strong><small>حالة الملف</small></div>
-   <div class="card"><div class="icon">📂</div><strong id="statFile">0</strong><small>الملفات المحملة</small></div>
+<section class="page" id="process">
+ <div class="heading"><div><h1>معالجة البيانات</h1><p>نفّذ تعديلات على بياناتك بسهولة.</p></div></div>
+ <div class="panel">
+  <div class="panel-title">عمليات التنظيف</div>
+  <div class="grid2">
+   <button class="btn" onclick="removeEmpty()">حذف الصفوف الفارغة</button>
+   <button class="btn" onclick="removeDuplicates()">إزالة الصفوف المكررة</button>
+   <button class="btn" onclick="trimData()">تنظيف المسافات</button>
+   <button class="btn" onclick="sortRows()">ترتيب تصاعدي حسب أول عمود</button>
   </div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">حذف عمود</div>
+  <div class="row"><div class="field" style="flex:1"><label>اختر العمود</label><select id="deleteColumn"></select></div><button class="btn red" onclick="deleteColumn()">حذف العمود</button></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">تصفية البيانات</div>
+  <div class="grid3">
+   <div class="field"><label>العمود</label><select id="filterColumn"></select></div>
+   <div class="field"><label>نوع الشرط</label><select id="filterType"><option value="contains">يحتوي على</option><option value="equals">يساوي</option><option value="gt">أكبر من</option><option value="lt">أقل من</option><option value="empty">فارغ</option><option value="notempty">غير فارغ</option></select></div>
+   <div class="field"><label>القيمة</label><input id="filterValue" placeholder="اكتب القيمة"></div>
+  </div>
+  <div class="toolbar"><button class="btn primary" onclick="applyFilter()">تطبيق التصفية</button><button class="btn gray" onclick="clearFilter()">إلغاء التصفية</button></div>
+  <p class="note" id="filterInfo">التصفية لا تحذف البيانات الأصلية، بل تعرض النتائج المطابقة فقط.</p>
+ </div>
+ <div class="panel">
+  <div class="panel-title">إضافة بيانات</div>
+  <div class="grid2">
+   <div class="field"><label>اسم العمود الجديد</label><input id="newColName" placeholder="مثلاً: الحالة"></div>
+   <div class="field"><label>القيمة الافتراضية</label><input id="newColValue" placeholder="مثلاً: جديد"></div>
+  </div>
+  <button class="btn primary" style="margin-top:13px" onclick="addColumn()">＋ إضافة عمود</button>
+ </div>
+</section>
 
-  <div class="panel">
-   <div class="panel-title">مرحباً بك في DATA PRO</div>
-   <p class="muted">منصة متكاملة لإدارة ملفات Excel وتنظيم البيانات وإنشاء أوامر قواعد البيانات.</p>
-   <div class="upload" onclick="document.getElementById('fileInput').click()">
-    <div class="big">☁️</div>
-    <strong>ارفع ملف Excel الخاص بك</strong>
-    <p class="muted">اضغط لاختيار ملف XLSX أو XLS أو CSV</p>
-    <button class="btn">اختيار ملف</button>
-   </div>
-   <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+<section class="page" id="distribute">
+ <div class="heading"><div><h1>توزيع البيانات</h1><p>قسّم السجلات على الأشخاص بشكل عشوائي ومتوازن.</p></div></div>
+ <div class="panel">
+  <div class="field"><label>أسماء الأشخاص (كل اسم في سطر أو افصل بينها بفاصلة)</label>
+  <textarea id="peopleNames" rows="5" placeholder="نورة&#10;عائشة&#10;عنود"></textarea></div>
+  <div class="grid2" style="margin-top:15px">
+   <div class="field"><label>العمود الذي تريد توزيعه</label><select id="distributionColumn"></select></div>
+   <div class="field"><label>طريقة التوزيع</label><select id="distributionMode"><option value="random">عشوائي ومتوازن</option><option value="sequential">بالتتابع</option></select></div>
   </div>
+  <div class="toolbar"><button class="btn primary" onclick="distribute()">ابدأ التوزيع</button><button class="btn green" onclick="exportDistribution()">تصدير نتيجة التوزيع</button></div>
+  <div id="distributionResult" class="result">أضف أسماء الأشخاص واختر العمود لبدء التوزيع.</div>
+ </div>
+</section>
 
-  <div class="panel">
-   <div class="panel-title">الوصول السريع</div>
-   <div class="row">
-    <button class="btn light" onclick="go('excel')">معاينة البيانات</button>
-    <button class="btn light" onclick="go('clean')">تنظيف البيانات</button>
-    <button class="btn light" onclick="go('sql')">إنشاء SQL</button>
-   </div>
+<section class="page" id="sql">
+ <div class="heading"><div><h1>SQL Studio</h1><p>إنشاء أوامر SQL جاهزة لقاعدة بياناتك.</p></div></div>
+ <div class="panel">
+  <div class="grid2">
+   <div class="field"><label>اسم الجدول</label><input id="sqlTable" value="my_data"></div>
+   <div class="field"><label>نوع العملية</label><select id="sqlAction"><option value="create">إنشاء جدول</option><option value="insert">إضافة البيانات الحالية</option><option value="select">عرض البيانات</option><option value="delete">حذف جميع السجلات</option></select></div>
   </div>
- </section>
+  <div class="toolbar"><button class="btn primary" onclick="generateSQL()">إنشاء SQL</button><button class="btn gray" onclick="copySQL()">نسخ الكود</button></div>
+  <pre id="sqlOutput" class="result" style="direction:ltr;text-align:left">-- سيظهر كود SQL هنا</pre>
+  <p class="note">راجع الكود قبل تشغيله. عمليات الحذف والتعديل قد تكون غير قابلة للتراجع. نفّذ SQL من محرر SQL في Supabase.</p>
+ </div>
+</section>
 
- <!-- Excel -->
- <section class="page" id="excel">
-  <div class="panel">
-   <div class="panel-title">ملف البيانات الحالي</div>
-   <div class="row">
-    <div><label>اسم الملف</label><div id="currentFile" class="muted">لم يتم تحميل ملف</div></div>
-    <div><label>عدد السجلات</label><div id="recordCount">0</div></div>
-   </div>
-   <div class="actions" style="margin-top:15px">
-    <button class="btn" onclick="document.getElementById('fileInput').click()">رفع ملف جديد</button>
-    <button class="btn green" onclick="exportExcel()">تنزيل Excel</button>
-    <button class="btn light" onclick="exportCSV()">تنزيل CSV</button>
-   </div>
-  </div>
-  <div class="panel">
-   <div class="panel-title">معاينة البيانات <span class="badge" id="tableBadge">0 عمود</span></div>
-   <div class="table-wrap" id="tablePreview"><div class="empty">ارفع ملفاً لعرض البيانات</div></div>
-  </div>
- </section>
+<section class="page" id="supabase">
+ <div class="heading"><div><h1>Supabase</h1><p>إعداد الاتصال بقاعدة البيانات.</p></div></div>
+ <div class="panel">
+  <div class="field"><label>Project REST URL</label><input id="sbUrl" value="https://cursiwpgzaisednzpjsi.supabase.co/rest/v1/" placeholder="https://project.supabase.co/rest/v1/"></div>
+  <div class="field" style="margin-top:14px"><label>Publishable Key</label><input id="sbKey" type="password" placeholder="أدخل Publishable Key"></div>
+  <div class="field" style="margin-top:14px"><label>اسم الجدول</label><input id="sbTable" placeholder="اسم الجدول في Supabase"></div>
+  <div class="toolbar"><button class="btn primary" onclick="testSupabase()">اختبار الاتصال</button><button class="btn green" onclick="copySupabaseRequest()">نسخ طلب REST</button></div>
+  <div id="sbResult" class="result">لم يتم اختبار الاتصال بعد.</div>
+  <p class="note">استخدم Publishable Key فقط في الواجهة العامة مع إعداد سياسات RLS مناسبة. لا تضع Secret أو service_role key في HTML أو المتصفح.</p>
+ </div>
+</section>
 
- <!-- Cleaning -->
- <section class="page" id="clean">
-  <div class="panel">
-   <div class="panel-title">أدوات معالجة البيانات</div>
-   <div class="field">
-    <label>اختر العمود</label>
-    <select id="columnSelect"></select>
-   </div>
-   <div class="actions">
-    <button class="btn red" onclick="deleteColumn()">حذف العمود</button>
-    <button class="btn light" onclick="trimData()">تنظيف المسافات</button>
-    <button class="btn light" onclick="removeEmpty()">حذف الصفوف الفارغة</button>
-    <button class="btn light" onclick="removeDuplicates()">إزالة التكرار</button>
-   </div>
-  </div>
-  <div class="panel">
-   <div class="panel-title">إضافة عمود جديد</div>
-   <div class="field"><label>اسم العمود</label><input id="newColumn" placeholder="مثال: الحالة"></div>
-   <div class="field"><label>القيمة الافتراضية</label><input id="newValue" placeholder="مثال: جديد"></div>
-   <button class="btn" onclick="addColumn()">إضافة العمود</button>
-  </div>
-  <div class="panel">
-   <div class="panel-title">إضافة صف جديد</div>
-   <div id="newRowFields"></div>
-   <button class="btn" onclick="addRow()">إضافة الصف</button>
-  </div>
- </section>
+<section class="page" id="history">
+ <div class="heading"><div><h1>سجل العمليات</h1><p>تاريخ التغييرات التي أجريتها خلال الجلسة.</p></div><button class="btn red" onclick="clearLogs()">مسح السجل</button></div>
+ <div class="panel"><div id="logsList" class="note">لا توجد عمليات مسجلة.</div></div>
+</section>
 
- <!-- Split -->
- <section class="page" id="split">
-  <div class="panel">
-   <div class="panel-title">تقسيم البيانات</div>
-   <p class="muted">قسّم البيانات حسب قيمة أي عمود، مع إنشاء ورقة مستقلة لكل قسم أو ملف منفصل.</p>
-   <div class="field"><label>معيار التقسيم</label><select id="splitColumn"></select></div>
-   <div class="field"><label>نوع التقسيم</label>
-    <select id="splitType">
-     <option value="sheets">أوراق عمل داخل ملف Excel واحد</option>
-     <option value="files">ملفات Excel منفصلة</option>
-    </select>
-   </div>
-   <button class="btn" onclick="splitData()">تنفيذ التقسيم</button>
-  </div>
-  <div class="panel">
-   <div class="panel-title">نتائج التقسيم</div>
-   <div id="splitResults" class="empty">لم يتم تقسيم البيانات بعد</div>
-  </div>
- </section>
-
- <!-- SQL -->
- <section class="page" id="sql">
-  <div class="panel">
-   <div class="panel-title">SQL Studio</div>
-   <div class="field"><label>اسم الجدول</label><input id="sqlTable" value="my_data" dir="ltr"></div>
-   <div class="field"><label>نوع العملية</label>
-    <select id="sqlAction">
-     <option value="create">إنشاء جدول CREATE TABLE</option>
-     <option value="insert">إدخال البيانات INSERT</option>
-     <option value="update">تحديث البيانات UPDATE (قالب)</option>
-     <option value="delete">حذف البيانات DELETE (قالب)</option>
-     <option value="drop">حذف الجدول DROP TABLE</option>
-    </select>
-   </div>
-   <button class="btn" onclick="generateSQL()">توليد SQL</button>
-  </div>
-  <div class="panel">
-   <div class="panel-title">الكود الناتج</div>
-   <textarea class="code" id="sqlOutput" placeholder="SQL CODE..." spellcheck="false"></textarea>
-   <div class="actions" style="margin-top:12px">
-    <button class="btn" onclick="copySQL()">نسخ الكود</button>
-    <button class="btn light" onclick="downloadSQL()">تنزيل SQL</button>
-   </div>
-   <p class="muted">راجع الكود وأنواع الأعمدة قبل تشغيله في Supabase SQL Editor.</p>
-  </div>
- </section>
-
- <!-- Supabase -->
- <section class="page" id="supabase">
-  <div class="panel">
-   <div class="panel-title">اتصال Supabase</div>
-   <div class="field"><label>REST API URL</label><input id="sbUrl" dir="ltr" value="https://cursiwpgzaisednzpjsi.supabase.co/rest/v1/"></div>
-   <div class="field"><label>Publishable Key</label><input id="sbKey" dir="ltr" type="password" placeholder="أدخل Publishable Key"></div>
-   <div class="field"><label>اسم الجدول</label><input id="sbTable" dir="ltr" value="my_data"></div>
-   <button class="btn" onclick="testSupabase()">اختبار الاتصال</button>
-   <div id="sbStatus" class="muted" style="margin-top:12px">لم يتم اختبار الاتصال.</div>
-  </div>
-  <div class="panel">
-   <div class="panel-title">توليد استدعاء REST API</div>
-   <div class="field"><label>العملية</label>
-    <select id="restAction">
-     <option value="GET">قراءة البيانات GET</option>
-     <option value="POST">إضافة بيانات POST</option>
-     <option value="PATCH">تعديل بيانات PATCH</option>
-     <option value="DELETE">حذف بيانات DELETE</option>
-    </select>
-   </div>
-   <button class="btn" onclick="generateREST()">إنشاء الطلب</button>
-   <pre id="restOutput">سيظهر الطلب هنا...</pre>
-   <button class="btn light" onclick="copyREST()">نسخ الطلب</button>
-  </div>
-  <div class="panel">
-   <div class="panel-title">تنبيه أمان</div>
-   <p class="muted">استخدم Publishable Key فقط في المتصفح. لا تضع Secret Key أو service_role key هنا. يجب تفعيل سياسات RLS المناسبة في Supabase.</p>
-  </div>
- </section>
-
- <!-- Settings -->
- <section class="page" id="settings">
-  <div class="panel">
-   <div class="panel-title">إعدادات التطبيق</div>
-   <div class="field"><label>اسم التطبيق</label><input value="DATA PRO" disabled></div>
-   <div class="field"><label>اللغة</label><select disabled><option>العربية</option></select></div>
-   <button class="btn red" onclick="resetData()">مسح بيانات العمل الحالية</button>
-   <p class="muted">هذا الخيار يمسح البيانات الموجودة في الذاكرة فقط ولا يحذف الملفات من جهازك أو قاعدة البيانات.</p>
-  </div>
- </section>
-
- <footer>DATA PRO © 2026 — نظام إدارة البيانات</footer>
+</div>
 </main>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-let headers=[],rows=[],fileName="data",loaded=false;
-
+let workbook=null,headers=[],rows=[],originalRows=[],filteredRows=null;
+let logs=[],distributionData=[],currentSheet="";
 const $=id=>document.getElementById(id);
 
-function notify(message){
- const n=$('notice');n.textContent=message;n.classList.add('show');
- setTimeout(()=>n.classList.remove('show'),4000);
+function toast(msg){
+ const t=$("toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2600);
 }
-
-function go(page){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
- $(''+page).classList.add('active');
- document.querySelector(`[data-page="${page}"]`).classList.add('active');
- const titles={dashboard:'لوحة التحكم',excel:'إدارة Excel',clean:'معالجة البيانات',split:'تقسيم البيانات',sql:'SQL Studio',supabase:'Supabase',settings:'الإعدادات'};
- $('pageTitle').textContent=titles[page];
- refresh();
+function log(msg){
+ logs.unshift({msg,time:new Date().toLocaleTimeString("ar-SA")});
+ $("operations").textContent=logs.length;renderLogs();
+ $("homeLogs").innerHTML=logs.slice(0,4).map(x=>`<div class="log-item">${escapeHTML(x.msg)} <span style="color:#9aa4b4">${x.time}</span></div>`).join("")||"ما فيه عمليات.";
 }
-
-document.querySelectorAll('.nav').forEach(b=>{
- b.addEventListener('click',()=>go(b.dataset.page));
-});
-
-function requireData(){
- if(!headers.length){notify('ارفع ملف Excel أولاً');return false}
- return true;
-}
-
-$('fileInput').addEventListener('change',async e=>{
- const file=e.target.files[0];
- if(!file)return;
- try{
-  let workbook;
-  const buffer=await file.arrayBuffer();
-  if(file.name.toLowerCase().endsWith('.csv')){
-   const text=new TextDecoder('utf-8').decode(buffer);
-   const wb=XLSX.read(text,{type:'string'});
-   workbook=wb;
-  }else{
-   workbook=XLSX.read(buffer,{type:'array'});
-  }
-  const sheet=workbook.Sheets[workbook.SheetNames[0]];
-  const values=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
-  if(!values.length)throw Error('الملف فارغ');
-  headers=values[0].map((v,i)=>String(v||'column_'+(i+1)));
-  rows=values.slice(1).filter(r=>r.some(v=>String(v).trim()!==''));
-  fileName=file.name.replace(/\.[^.]+$/,'');
-  loaded=true;
-  notify('تم تحميل الملف بنجاح');
-  refresh();
-  go('excel');
- }catch(err){notify('تعذر قراءة الملف: '+err.message)}
- e.target.value='';
-});
-
-function refresh(){
- $('statRows').textContent=rows.length;
- $('statCols').textContent=headers.length;
- $('statStatus').textContent=loaded?'محمل':'جاهز';
- $('statFile').textContent=loaded?'1':'0';
- $('currentFile').textContent=fileName;
- $('recordCount').textContent=rows.length;
- $('tableBadge').textContent=headers.length+' عمود';
-
- const selects=['columnSelect','splitColumn'];
- selects.forEach(id=>{
-  const s=$(id),old=s.value;
-  s.innerHTML=headers.map((h,i)=>`<option value="${i}">${escapeHTML(h)}</option>`).join('');
-  if(headers.length)s.value=old||'0';
- });
-
- if(!headers.length){
-  $('tablePreview').innerHTML='<div class="empty">ارفع ملفاً لعرض البيانات</div>';
- }else{
-  let html='<table><thead><tr>'+headers.map(h=>'<th>'+escapeHTML(h)+'</th>').join('')+'</tr></thead><tbody>';
-  rows.slice(0,100).forEach(r=>{
-   html+='<tr>'+headers.map((_,i)=>'<td>'+escapeHTML(r[i])+'</td>').join('')+'</tr>';
-  });
-  html+='</tbody></table>';
-  if(rows.length>100)html+='<p class="muted">تظهر أول 100 صف فقط في المعاينة.</p>';
-  $('tablePreview').innerHTML=html;
- }
- $('newRowFields').innerHTML=headers.map((h,i)=>`
- <div class="field"><label>${escapeHTML(h)}</label>
- <input class="new-row-value" data-index="${i}" placeholder="${escapeHTML(h)}"></div>`).join('');
-}
-
 function escapeHTML(v){
- return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function deleteColumn(){
- if(!requireData())return;
- const i=+$('columnSelect').value;
- headers.splice(i,1);
- rows=rows.map(r=>r.filter((_,j)=>j!==i));
- refresh();notify('تم حذف العمود');
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));
+ $(id).classList.add("active");
+ $("pageTitle").textContent=({home:"الرئيسية",excel:"إدارة Excel",process:"معالجة البيانات",distribute:"توزيع البيانات",sql:"SQL Studio",supabase:"Supabase",history:"سجل العمليات"})[id];
 }
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
-function trimData(){
- if(!requireData())return;
- rows=rows.map(r=>r.map(v=>typeof v==='string'?v.trim():v));
- headers=headers.map(v=>v.trim());
- refresh();notify('تم تنظيف المسافات');
-}
-
-function removeEmpty(){
- if(!requireData())return;
- const before=rows.length;
- rows=rows.filter(r=>r.some(v=>String(v??'').trim()!==''));
- refresh();notify('تم حذف '+(before-rows.length)+' صف فارغ');
-}
-
-function removeDuplicates(){
- if(!requireData())return;
- const before=rows.length,seen=new Set();
- rows=rows.filter(r=>{
-  const key=JSON.stringify(r);
-  if(seen.has(key))return false;
-  seen.add(key);return true;
- });
- refresh();notify('تم حذف '+(before-rows.length)+' صف مكرر');
-}
-
-function addColumn(){
- if(!requireData())return;
- const name=$('newColumn').value.trim();
- const value=$('newValue').value;
- if(!name)return notify('أدخل اسم العمود');
- if(headers.includes(name))return notify('العمود موجود مسبقاً');
- headers.push(name);
- rows.forEach(r=>r.push(value));
- $('newColumn').value='';$('newValue').value='';
- refresh();notify('تمت إضافة العمود');
-}
-
-function addRow(){
- if(!requireData())return;
- const values=[...document.querySelectorAll('.new-row-value')].map(x=>x.value);
- rows.push(values);
- refresh();notify('تمت إضافة الصف');
-}
-
-function makeWorkbook(dataHeaders,dataRows,sheetName='البيانات'){
- const wb=XLSX.utils.book_new();
- const ws=XLSX.utils.aoa_to_sheet([dataHeaders,...dataRows]);
- ws['!views']=[{rightToLeft:true}];
- ws['!cols']=dataHeaders.map((h,i)=>({
-  wch:Math.min(40,Math.max(14,String(h).length+5,
-  ...dataRows.slice(0,100).map(r=>String(r[i]??'').length+2)))
- }));
- XLSX.utils.book_append_sheet(wb,ws,sheetName);
- return wb;
-}
-
-function exportExcel(){
- if(!requireData())return;
- XLSX.writeFile(makeWorkbook(headers,rows),fileName+'_final.xlsx');
-}
-
-function exportCSV(){
- if(!requireData())return;
- const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- download('\ufeff'+csv,fileName+'.csv','text/csv;charset=utf-8');
-}
-
-function download(content,name,type){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-
-function splitData(){
- if(!requireData())return;
- const col=+$('splitColumn').value;
- const groups=new Map();
- rows.forEach(r=>{
-  const key=String(r[col]??'غير محدد').trim()||'غير محدد';
-  if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push(r);
- });
- const type=$('splitType').value;
- let html='';
- [...groups.entries()].forEach(([name,data],i)=>{
-  html+=`<div style="padding:10px;border-bottom:1px solid #eee">
-   <strong>${escapeHTML(name)}</strong>
-   <span class="badge">${data.length} صف</span>
-  </div>`;
- });
- $('splitResults').innerHTML=html||'لا توجد بيانات';
-
- if(type==='sheets'){
-  const wb=XLSX.utils.book_new();
-  let i=1;
-  groups.forEach((data,name)=>{
-   const ws=XLSX.utils.aoa_to_sheet([headers,...data]);
-   ws['!views']=[{rightToLeft:true}];
-   const safeName=('قسم '+i).slice(0,31);
-   XLSX.utils.book_append_sheet(wb,ws,safeName);
-   i++;
-  });
-  XLSX.writeFile(wb,fileName+'_تقسيم.xlsx');
- }else{
-  let i=1;
-  groups.forEach((data,name)=>{
-   XLSX.writeFile(makeWorkbook(headers,data),'قسم_'+i+'.xlsx');
-   i++;
-  });
- }
- notify('تم تقسيم البيانات');
-}
-
-function sqlName(v){
- return '"'+String(v).replace(/"/g,'""')+'"';
-}
-
-function generateSQL(){
- if(!requireData())return;
- const table=$('sqlTable').value.trim();
- if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table))return notify('اسم الجدول غير صالح');
- const t='public.'+sqlName(table);
- const cols=headers.map((h,i)=>sqlName(
-  h.trim().replace(/[^a-zA-Z0-9_\u0600-\u06ff]/g,'_')||'column_'+i
- ));
- let sql='';
- const action=$('sqlAction').value;
-
- if(action==='create'){
-  sql=`CREATE TABLE ${t} (\n id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n`;
-  sql+=cols.map(c=>' '+c+' text').join(',\n');
-  sql+='\n);';
- }else if(action==='insert'){
-  sql=rows.map(r=>
-   `INSERT INTO ${t} (${cols.join(', ')}) VALUES (`+
-   r.map(v=>v===null||v===undefined||v===''?'NULL':"'"+String(v).replace(/'/g,"''")+"'").join(', ')+
-   ');'
-  ).join('\n');
- }else if(action==='update'){
-  sql=`-- غيّر اسم العمود والقيمة ومعيار WHERE قبل التنفيذ\nUPDATE ${t}\nSET ${cols[0]} = 'القيمة الجديدة'\nWHERE id = 1;`;
- }else if(action==='delete'){
-  sql=`-- غيّر الشرط قبل التنفيذ\nDELETE FROM ${t}\nWHERE id = 1;`;
- }else{
-  sql=`DROP TABLE IF EXISTS ${t};`;
- }
- $('sqlOutput').value=sql;
- notify('تم إنشاء كود SQL');
-}
-
-function copySQL(){
- const text=$('sqlOutput').value;
- if(!text)return notify('لا يوجد كود');
- navigator.clipboard.writeText(text).then(()=>notify('تم نسخ الكود')).catch(()=>notify('تعذر النسخ'));
-}
-
-function downloadSQL(){
- const text=$('sqlOutput').value;
- if(!text)return notify('لا يوجد كود');
- download(text,'database.sql','text/sql;charset=utf-8');
-}
-
-function supabaseConfig(){
- return {
-  url:$('sbUrl').value.trim().replace(/\/?$/,'/'),
-  key:$('sbKey').value.trim(),
-  table:$('sbTable').value.trim()
- };
-}
-
-async function testSupabase(){
- const c=supabaseConfig();
- if(!c.key)return notify('أدخل Publishable Key');
- if(!c.url.startsWith('https://'))return notify('رابط Supabase غير صحيح');
- $('sbStatus').textContent='جاري اختبار الاتصال...';
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
  try{
-  const response=await fetch(c.url+c.table+'?select=*&limit=1',{
-   headers:{apikey:c.key,Authorization:'Bearer '+c.key}
-  });
-  if(response.ok){
-   $('sbStatus').textContent='✓ تم الاتصال بنجاح. الجدول متاح.';
-  }else{
-   $('sbStatus').textContent='تعذر الوصول للجدول. تحقق من الاسم والصلاحيات. HTTP '+response.status;
-  }
- }catch(e){
-  $('sbStatus').textContent='فشل الاتصال. تحقق من الإنترنت وإعدادات Supabase.';
+  const buffer=await file.arrayBuffer();
+  workbook=XLSX.read(buffer,{type:"array",cellDates:true});
+  $("sheetSelect").innerHTML=workbook.SheetNames.map(s=>`<option>${escapeHTML(s)}</option>`).join("");
+  currentSheet=workbook.SheetNames[0];loadSheet(currentSheet);
+  $("fileStatus").textContent=file.name;
+  log("تم استيراد الملف: "+file.name);toast("تم رفع الملف بنجاح");
+ }catch(err){toast("تعذر قراءة الملف: "+err.message)}
+});
+function loadSheet(name){
+ currentSheet=name;
+ const ws=workbook.Sheets[name];
+ const data=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});
+ headers=(data.shift()||[]).map((h,i)=>String(h||"عمود "+(i+1)));
+ rows=data.filter(r=>r.some(v=>v!==""&&v!==null&&v!==undefined));
+ originalRows=rows.map(r=>[...r]);filteredRows=null;
+ updateUI();
+}
+function changeSheet(){if(workbook)loadSheet($("sheetSelect").value)}
+function updateUI(){
+ $("totalRows").textContent=rows.length.toLocaleString("en-US");
+ $("totalCols").textContent=headers.length;
+ $("rowCount").textContent=rows.length+" سجل";
+ renderTable();updateSelects();
+}
+function renderTable(){
+ const q=$("tableSearch").value.trim().toLowerCase();
+ const data=filteredRows||rows;
+ const shown=q?data.filter(r=>r.some(v=>String(v).toLowerCase().includes(q))):data;
+ $("tableHead").innerHTML="<tr>"+headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")+"</tr>";
+ $("tableBody").innerHTML=shown.length?shown.slice(0,500).map(r=>"<tr>"+headers.map((_,i)=>`<td>${escapeHTML(r[i])}</td>`).join("")+"</tr>").join(""):`<tr><td class="empty" colspan="${Math.max(headers.length,1)}">لا توجد نتائج</td></tr>`;
+ if(shown.length>500)$("tableBody").innerHTML+=`<tr><td colspan="${headers.length}" class="empty">تم عرض أول 500 سجل فقط للمعاينة. التصدير يشمل البيانات كاملة.</td></tr>`;
+}
+function updateSelects(){
+ const options=headers.map((h,i)=>`<option value="${i}">${escapeHTML(h)}</option>`).join("");
+ ["deleteColumn","filterColumn","distributionColumn"].forEach(id=>$(id).innerHTML=options);
+}
+function ensureData(){if(!headers.length){toast("ارفع ملف Excel أولاً");return false}return true}
+function commit(msg){filteredRows=null;updateUI();log(msg);toast(msg)}
+function removeEmpty(){
+ if(!ensureData())return;
+ const before=rows.length;rows=rows.filter(r=>r.some(v=>String(v??"").trim()!==""));
+ commit(`حذف ${before-rows.length} صف فارغ`);
+}
+function removeDuplicates(){
+ if(!ensureData())return;
+ const before=rows.length,seen=new Set();
+ rows=rows.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true});
+ commit(`إزالة ${before-rows.length} صف مكرر`);
+}
+function trimData(){
+ if(!ensureData())return;
+ rows=rows.map(r=>r.map(v=>typeof v==="string"?v.trim():v));
+ commit("تنظيف المسافات من البيانات");
+}
+function sortRows(){
+ if(!ensureData())return;
+ rows.sort((a,b)=>String(a[0]??"").localeCompare(String(b[0]??""),"ar",{numeric:true}));
+ commit("ترتيب البيانات حسب أول عمود");
+}
+function deleteColumn(){
+ if(!ensureData())return;
+ const i=Number($("deleteColumn").value);
+ if(!confirm("هل تريد حذف العمود المحدد؟"))return;
+ headers.splice(i,1);rows=rows.map(r=>{r.splice(i,1);return r});
+ commit("حذف العمود المحدد");
+}
+function applyFilter(){
+ if(!ensureData())return;
+ const i=Number($("filterColumn").value),type=$("filterType").value,val=$("filterValue").value.toLowerCase();
+ const before=rows.length;
+ filteredRows=rows.filter(r=>{
+  const v=String(r[i]??""),n=Number(v),target=Number(val);
+  if(type==="contains")return v.toLowerCase().includes(val);
+  if(type==="equals")return v.toLowerCase()===val;
+  if(type==="gt")return val!==""&&Number.isFinite(n)&&n>target;
+  if(type==="lt")return val!==""&&Number.isFinite(n)&&n<target;
+  if(type==="empty")return v.trim()==="";
+  if(type==="notempty")return v.trim()!=="";
+ });
+ $("filterInfo").textContent=`النتائج: ${filteredRows.length} من أصل ${before} سجل. لم يتم حذف أي بيانات.`;
+ renderTable();toast("تم تطبيق التصفية");
+}
+function clearFilter(){filteredRows=null;$("filterInfo").textContent="تم إلغاء التصفية.";renderTable()}
+function addColumn(){
+ if(!ensureData())return;
+ const name=$("newColName").value.trim();if(!name){toast("اكتب اسم العمود");return}
+ if(headers.includes(name)){toast("اسم العمود موجود مسبقاً");return}
+ headers.push(name);rows=rows.map(r=>[...r,$("newColValue").value]);
+ $("newColName").value="";$("newColValue").value="";
+ commit("إضافة عمود: "+name);
+}
+function exportExcel(data=rows,cols=headers,name="DATA-PRO.xlsx"){
+ if(!cols.length){toast("لا توجد بيانات للتصدير");return}
+ const ws=XLSX.utils.aoa_to_sheet([cols,...data]);
+ ws["!cols"]=cols.map((h,i)=>({wch:Math.max(14,String(h).length+4, ...data.slice(0,100).map(r=>String(r[i]??"").length+2))}));
+ ws["!views"]=[{rightToLeft:true}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"البيانات");
+ XLSX.writeFile(wb,name);toast("تم تجهيز ملف Excel");
+}
+function parsePeople(){
+ return $("peopleNames").value.split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean);
+}
+function distribute(){
+ if(!ensureData())return;
+ const people=parsePeople();
+ if(!people.length){toast("أدخل أسماء الأشخاص أولاً");return}
+ const col=Number($("distributionColumn").value);
+ const data=rows.map(r=>[...r]);
+ if($("distributionMode").value==="random"){
+  for(let i=data.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[data[i],data[j]]=[data[j],data[i]]}
  }
+ const counts=Object.fromEntries(people.map(p=>[p,0]));
+ const result=data.map((r,i)=>{
+  const person=people[i%people.length];counts[person]++;
+  return [...r,person];
+ });
+ distributionData=result;
+ $("distributionResult").textContent=
+  "ملخص التوزيع:\n"+people.map(p=>`${p}: ${counts[p]} سجل`).join("\n")+
+  `\n\nإجمالي السجلات: ${result.length}\nعدد الأشخاص: ${people.length}\nالتوزيع: ${$("distributionMode").selectedOptions[0].text}`;
+ $("distributionResult").dataset.headers=JSON.stringify([...headers,"المكلّف"]);
+ log(`توزيع ${result.length} سجل على ${people.length} أشخاص`);
+ toast("تم التوزيع بنجاح");
 }
-
-function generateREST(){
- const c=supabaseConfig();
- if(!c.key||!c.table)return notify('أدخل بيانات الاتصال والجدول');
- if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c.table))return notify('اسم الجدول غير صالح');
- const action=$('restAction').value;
- let body='';
- if(action==='POST'){
-  body='\nBody: '+JSON.stringify(rows.length?Object.fromEntries(headers.map((h,i)=>[h,rows[0][i]])):{},null,2);
+function exportDistribution(){
+ if(!distributionData.length){toast("نفّذ التوزيع أولاً");return}
+ exportExcel(distributionData,[...headers,"المكلّف"],"DATA-PRO-DISTRIBUTION.xlsx");
+}
+function generateSQL(){
+ if(!ensureData())return;
+ const table=$("sqlTable").value.trim().replace(/[^a-zA-Z0-9_]/g,"");
+ if(!table){toast("أدخل اسم جدول صحيح");return}
+ const action=$("sqlAction").value;
+ const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ let sql="";
+ if(action==="create"){
+  sql=`CREATE TABLE public.${q(table)} (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n`+
+  headers.map((h,i)=>`  ${q(h.replace(/[^a-zA-Z0-9_ء-ي]/g,"_")||"column_"+i)} text`).join(",\n")+
+  `\n);\n\nALTER TABLE public.${q(table)} ENABLE ROW LEVEL SECURITY;`;
+ }else if(action==="select"){
+  sql=`SELECT * FROM public.${q(table)} LIMIT 100;`;
+ }else if(action==="delete"){
+  sql=`-- تحذير: هذا الأمر يحذف جميع السجلات من الجدول\nDELETE FROM public.${q(table)};`;
+ }else{
+  const cols=headers.map((h,i)=>q(h.replace(/[^a-zA-Z0-9_ء-ي]/g,"_")||"column_"+i));
+  sql=rows.slice(0,500).map(r=>`INSERT INTO public.${q(table)} (${cols.join(", ")}) VALUES (${headers.map((_,i)=>r[i]==null?"NULL":"'"+String(r[i]).replace(/'/g,"''")+"'").join(", ")});`).join("\n");
+  if(rows.length>500)sql+=`\n-- تم إنشاء أول 500 سجل فقط.`;
  }
- if(action==='PATCH')body='\nQuery: ?id=eq.1\nBody: {"column":"new value"}';
- if(action==='DELETE')body='\nQuery: ?id=eq.1';
- const request=`${action} ${c.url+c.table+(action==='GET'?'?select=*':'')}\nHeaders:\napikey: ${c.key}\nAuthorization: Bearer ${c.key}\nContent-Type: application/json\nPrefer: return=representation${body}`;
- $('restOutput').textContent=request;
+ $("sqlOutput").textContent=sql||"-- لا توجد بيانات";
+ log("إنشاء أمر SQL: "+action);
 }
-
-function copyREST(){
- navigator.clipboard.writeText($('restOutput').textContent)
- .then(()=>notify('تم نسخ الطلب'))
- .catch(()=>notify('تعذر النسخ'));
+function copySQL(){const s=$("sqlOutput").textContent;navigator.clipboard.writeText(s).then(()=>toast("تم نسخ SQL")).catch(()=>toast("تعذر النسخ"))}
+async function testSupabase(){
+ const base=$("sbUrl").value.trim().replace(/\/+$/,""),key=$("sbKey").value.trim(),table=$("sbTable").value.trim();
+ if(!base||!key||!table){toast("أكمل بيانات الاتصال");return}
+ $("sbResult").textContent="جاري اختبار الاتصال...";
+ try{
+  const res=await fetch(`${base}/${encodeURIComponent(table)}?select=*&limit=1`,{headers:{apikey:key,Authorization:"Bearer "+key}});
+  const body=await res.text();
+  $("sbResult").textContent=`HTTP ${res.status}\n${res.ok?"الاتصال ناجح":"تعذر الاتصال"}\n\n${body.slice(0,1200)}`;
+  log("اختبار Supabase: HTTP "+res.status);
+ }catch(e){$("sbResult").textContent="فشل الاتصال: "+e.message+"\nقد يكون السبب إعدادات الشبكة أو CORS أو عنوان المشروع."}
 }
-
-function resetData(){
- if(!confirm('هل تريد مسح بيانات العمل الحالية؟'))return;
- headers=[];rows=[];fileName='data';loaded=false;
- refresh();go('dashboard');notify('تم مسح بيانات العمل');
+function copySupabaseRequest(){
+ const base=$("sbUrl").value.trim().replace(/\/+$/,""),table=$("sbTable").value.trim(),key=$("sbKey").value.trim();
+ const code=`fetch("${base}/${table}?select=*", {\n  headers: {\n    apikey: "YOUR_PUBLISHABLE_KEY",\n    Authorization: "Bearer YOUR_PUBLISHABLE_KEY"\n  }\n}).then(r => r.json()).then(console.log);`;
+ navigator.clipboard.writeText(code).then(()=>toast("تم نسخ مثال REST؛ أضف المفتاح عند الاستخدام")).catch(()=>toast("تعذر النسخ"));
 }
-
-refresh();
+function renderLogs(){
+ $("logsList").innerHTML=logs.map(x=>`<div class="log-item">${escapeHTML(x.msg)} <span style="color:#9aa4b4">${x.time}</span></div>`).join("")||"لا توجد عمليات.";
+}
+function clearLogs(){if(!confirm("مسح سجل العمليات؟"))return;logs=[];$("operations").textContent="0";renderLogs();$("homeLogs").textContent="ما فيه عمليات حتى الآن."}
 </script>
 </body>
 </html>
