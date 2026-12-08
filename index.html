@@ -1,444 +1,608 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مساحة العمل | مُقسِّم الجداول</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATA PRO | مستشار البيانات</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/alasql@4/dist/alasql.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f6f4ee;--ink:#14231c;--green:#1f7a4d;--soft:#e3efe7;--line:#ddd8cc;--muted:#5f6b64;--red:#b3402e}
-*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:1200px;margin:auto;padding:24px}
-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.brand{font-weight:700;font-size:20px;color:inherit;text-decoration:none}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:40px;text-align:center;cursor:pointer;color:var(--muted)}
-.drop.over,.drop:hover{border-color:var(--green);background:var(--soft)}
-.drop b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
-.btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--green);color:#fff}
-.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button.on{background:var(--ink);color:#fff}
-textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
-textarea.sql{font-family:monospace;direction:ltr;text-align:left}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.chips button{background:var(--soft);color:var(--green);border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.tbl{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
-th{background:var(--soft);position:sticky;top:0}
-.msg{padding:10px 14px;border-radius:10px;margin-top:10px;background:var(--soft);color:var(--green)}.msg.err{background:#f7e3df;color:var(--red)}
-.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.part{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.part small{color:var(--muted);display:block}
-.part-acts{display:flex;gap:6px;flex-wrap:wrap}
-.muted{color:var(--muted);font-size:14px}h2{margin:0 0 12px;font-size:18px}
-.hist li{margin-bottom:4px}
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap');
+
+:root {
+ --bg:#f4f6fa;--card:#fff;--text:#17243b;--muted:#8994a7;
+ --primary:#2455a4;--border:#e7ebf2;--nav:#142744;
+ --green:#15976a;--red:#d94c4c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tajawal,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--nav);color:white;padding:25px 16px;flex-shrink:0}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px;padding:5px 12px 30px}
+.logo span{color:#6eabff}
+.side-label{font-size:11px;color:#8fa3c0;padding:15px 12px 8px}
+.nav{width:100%;border:0;background:transparent;color:#c4d0e1;text-align:right;padding:13px 14px;border-radius:9px;margin:3px 0;font-weight:600}
+.nav:hover,.nav.active{background:#29466f;color:white}
+.nav .ico{margin-left:10px}
+.main{flex:1;min-width:0;padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:24px;margin:0}
+.topbar p{color:var(--muted);margin:5px 0 0;font-size:13px}
+.status{background:#e2f5eb;color:#138357;padding:8px 14px;border-radius:30px;font-size:12px}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card,.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:19px}
+.card .icon{font-size:23px;margin-bottom:10px}
+.card strong{font-size:25px;display:block}
+.card small{color:var(--muted)}
+.panel{margin-bottom:17px}
+.panel-title{font-size:17px;font-weight:800;margin-bottom:15px}
+.muted{color:var(--muted);font-size:13px}
+.btn{background:var(--primary);color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:700}
+.btn:hover{filter:brightness(.92)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.light{background:#edf2fa;color:var(--primary)}
+.btn.dark{background:#263c5b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:7px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.upload{border:2px dashed #cbd7e8;background:#f8faff;border-radius:12px;padding:35px 15px;text-align:center;cursor:pointer}
+.upload:hover{border-color:var(--primary)}
+.upload .big{font-size:38px}
+.table-wrap{overflow:auto;max-height:470px;border:1px solid var(--border);border-radius:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:right}
+th{background:#f3f6fb;position:sticky;top:0;z-index:1}
+tr:hover td{background:#f9fbff}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:5px 9px;background:#edf3ff;color:#2455a4;border-radius:20px;font-size:11px}
+.notice{padding:12px 15px;border-radius:8px;background:#eaf4ff;color:#2455a4;margin-bottom:15px;display:none}
+.notice.show{display:block}
+pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow:auto;background:#111d30;color:#d7e6fa;padding:17px;border-radius:9px;font-size:12px;line-height:1.7}
+textarea.code{min-height:200px;direction:ltr;text-align:left;font-family:monospace;background:#111d30;color:#d7e6fa}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:850px){
+ .sidebar{width:70px;padding:20px 7px}
+ .logo{font-size:15px;padding:8px 2px 25px;text-align:center}
+ .logo .full,.side-label,.nav .name{display:none}
+ .nav{text-align:center;padding:14px 3px;font-size:18px}
+ .nav .ico{margin:0}
+ .main{padding:17px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){
+ .main{padding:12px}
+ .topbar h1{font-size:19px}
+ .cards{gap:8px}
+ .card{padding:12px}
+ .card strong{font-size:21px}
+}
 </style>
 </head>
-<body><div class="wrap">
-<nav><a class="brand" href="index.html">→ مُقسِّم الجداول</a><span class="muted" id="who"></span></nav>
+<body>
+<div class="layout">
 
-<div class="card">
- <label class="drop" id="drop"><b>اسحب ملف Excel هنا أو اضغط للاختيار</b>xlsx · xls · csv
-  <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label>
- <div class="row" id="sheetRow" hidden><span id="fname"></span><select id="sheet"></select><button class="btn o" id="reset">ارجع للأصل</button></div>
-</div>
+<aside class="sidebar">
+ <div class="logo">DATA<span> PRO</span></div>
+ <div class="side-label">القائمة الرئيسية</div>
+ <button class="nav active" data-page="dashboard"><span class="ico">▦</span><span class="name">لوحة التحكم</span></button>
+ <button class="nav" data-page="excel"><span class="ico">📊</span><span class="name">إدارة Excel</span></button>
+ <button class="nav" data-page="clean"><span class="ico">🧹</span><span class="name">معالجة البيانات</span></button>
+ <button class="nav" data-page="split"><span class="ico">✂️</span><span class="name">تقسيم البيانات</span></button>
+ <div class="side-label">قواعد البيانات</div>
+ <button class="nav" data-page="sql"><span class="ico">⌘</span><span class="name">SQL Studio</span></button>
+ <button class="nav" data-page="supabase"><span class="ico">◈</span><span class="name">Supabase</span></button>
+ <button class="nav" data-page="settings"><span class="ico">⚙</span><span class="name">الإعدادات</span></button>
+</aside>
 
-<div class="card" id="cmdCard" hidden>
- <div class="tabs"><button class="btn o on" data-m="text">اكتب طلبك</button><button class="btn o" data-m="sql">SQL</button></div>
- <textarea id="cmd" placeholder="مثال: شيل اللي رواتبهم اقل من 15000"></textarea>
- <div class="row chips" id="chips"></div>
- <div class="row"><button class="btn" id="run">نفّذ</button><span class="muted" id="cols"></span></div>
- <div id="out"></div>
-</div>
+<main class="main">
+ <div class="topbar">
+  <div>
+   <h1 id="pageTitle">لوحة التحكم</h1>
+   <p>مركز إدارة وتحليل البيانات</p>
+  </div>
+  <span class="status">● النظام جاهز</span>
+ </div>
 
-<div class="card" id="partsCard" hidden><h2>الملفات الناتجة</h2><div class="parts" id="parts"></div>
- <div class="row"><button class="btn" id="dlAll">حمّل الكل في ملف واحد (أوراق منفصلة)</button><button class="btn o" id="copyAllParts">انسخ كل الأجزاء</button></div></div>
+ <div id="notice" class="notice"></div>
 
-<div class="card" id="prevCard" hidden><h2 id="prevTitle">البيانات</h2><div class="tbl" id="prev"></div>
- <div class="row"><button class="btn o" id="dlCur">حمّل الجدول الحالي</button><button class="btn o" id="copy">انسخ الجدول</button><button class="btn o" id="shareCur">أرسل الجدول</button></div>
- <h2 style="margin-top:16px">سجل الطلبات</h2><ol class="hist muted" id="hist"></ol></div>
+ <!-- Dashboard -->
+ <section class="page active" id="dashboard">
+  <div class="cards">
+   <div class="card"><div class="icon">📁</div><strong id="statRows">0</strong><small>إجمالي الصفوف</small></div>
+   <div class="card"><div class="icon">▤</div><strong id="statCols">0</strong><small>إجمالي الأعمدة</small></div>
+   <div class="card"><div class="icon">✓</div><strong id="statStatus">جاهز</strong><small>حالة الملف</small></div>
+   <div class="card"><div class="icon">📂</div><strong id="statFile">0</strong><small>الملفات المحملة</small></div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-title">مرحباً بك في DATA PRO</div>
+   <p class="muted">منصة متكاملة لإدارة ملفات Excel وتنظيم البيانات وإنشاء أوامر قواعد البيانات.</p>
+   <div class="upload" onclick="document.getElementById('fileInput').click()">
+    <div class="big">☁️</div>
+    <strong>ارفع ملف Excel الخاص بك</strong>
+    <p class="muted">اضغط لاختيار ملف XLSX أو XLS أو CSV</p>
+    <button class="btn">اختيار ملف</button>
+   </div>
+   <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+  </div>
+
+  <div class="panel">
+   <div class="panel-title">الوصول السريع</div>
+   <div class="row">
+    <button class="btn light" onclick="go('excel')">معاينة البيانات</button>
+    <button class="btn light" onclick="go('clean')">تنظيف البيانات</button>
+    <button class="btn light" onclick="go('sql')">إنشاء SQL</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- Excel -->
+ <section class="page" id="excel">
+  <div class="panel">
+   <div class="panel-title">ملف البيانات الحالي</div>
+   <div class="row">
+    <div><label>اسم الملف</label><div id="currentFile" class="muted">لم يتم تحميل ملف</div></div>
+    <div><label>عدد السجلات</label><div id="recordCount">0</div></div>
+   </div>
+   <div class="actions" style="margin-top:15px">
+    <button class="btn" onclick="document.getElementById('fileInput').click()">رفع ملف جديد</button>
+    <button class="btn green" onclick="exportExcel()">تنزيل Excel</button>
+    <button class="btn light" onclick="exportCSV()">تنزيل CSV</button>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-title">معاينة البيانات <span class="badge" id="tableBadge">0 عمود</span></div>
+   <div class="table-wrap" id="tablePreview"><div class="empty">ارفع ملفاً لعرض البيانات</div></div>
+  </div>
+ </section>
+
+ <!-- Cleaning -->
+ <section class="page" id="clean">
+  <div class="panel">
+   <div class="panel-title">أدوات معالجة البيانات</div>
+   <div class="field">
+    <label>اختر العمود</label>
+    <select id="columnSelect"></select>
+   </div>
+   <div class="actions">
+    <button class="btn red" onclick="deleteColumn()">حذف العمود</button>
+    <button class="btn light" onclick="trimData()">تنظيف المسافات</button>
+    <button class="btn light" onclick="removeEmpty()">حذف الصفوف الفارغة</button>
+    <button class="btn light" onclick="removeDuplicates()">إزالة التكرار</button>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-title">إضافة عمود جديد</div>
+   <div class="field"><label>اسم العمود</label><input id="newColumn" placeholder="مثال: الحالة"></div>
+   <div class="field"><label>القيمة الافتراضية</label><input id="newValue" placeholder="مثال: جديد"></div>
+   <button class="btn" onclick="addColumn()">إضافة العمود</button>
+  </div>
+  <div class="panel">
+   <div class="panel-title">إضافة صف جديد</div>
+   <div id="newRowFields"></div>
+   <button class="btn" onclick="addRow()">إضافة الصف</button>
+  </div>
+ </section>
+
+ <!-- Split -->
+ <section class="page" id="split">
+  <div class="panel">
+   <div class="panel-title">تقسيم البيانات</div>
+   <p class="muted">قسّم البيانات حسب قيمة أي عمود، مع إنشاء ورقة مستقلة لكل قسم أو ملف منفصل.</p>
+   <div class="field"><label>معيار التقسيم</label><select id="splitColumn"></select></div>
+   <div class="field"><label>نوع التقسيم</label>
+    <select id="splitType">
+     <option value="sheets">أوراق عمل داخل ملف Excel واحد</option>
+     <option value="files">ملفات Excel منفصلة</option>
+    </select>
+   </div>
+   <button class="btn" onclick="splitData()">تنفيذ التقسيم</button>
+  </div>
+  <div class="panel">
+   <div class="panel-title">نتائج التقسيم</div>
+   <div id="splitResults" class="empty">لم يتم تقسيم البيانات بعد</div>
+  </div>
+ </section>
+
+ <!-- SQL -->
+ <section class="page" id="sql">
+  <div class="panel">
+   <div class="panel-title">SQL Studio</div>
+   <div class="field"><label>اسم الجدول</label><input id="sqlTable" value="my_data" dir="ltr"></div>
+   <div class="field"><label>نوع العملية</label>
+    <select id="sqlAction">
+     <option value="create">إنشاء جدول CREATE TABLE</option>
+     <option value="insert">إدخال البيانات INSERT</option>
+     <option value="update">تحديث البيانات UPDATE (قالب)</option>
+     <option value="delete">حذف البيانات DELETE (قالب)</option>
+     <option value="drop">حذف الجدول DROP TABLE</option>
+    </select>
+   </div>
+   <button class="btn" onclick="generateSQL()">توليد SQL</button>
+  </div>
+  <div class="panel">
+   <div class="panel-title">الكود الناتج</div>
+   <textarea class="code" id="sqlOutput" placeholder="SQL CODE..." spellcheck="false"></textarea>
+   <div class="actions" style="margin-top:12px">
+    <button class="btn" onclick="copySQL()">نسخ الكود</button>
+    <button class="btn light" onclick="downloadSQL()">تنزيل SQL</button>
+   </div>
+   <p class="muted">راجع الكود وأنواع الأعمدة قبل تشغيله في Supabase SQL Editor.</p>
+  </div>
+ </section>
+
+ <!-- Supabase -->
+ <section class="page" id="supabase">
+  <div class="panel">
+   <div class="panel-title">اتصال Supabase</div>
+   <div class="field"><label>REST API URL</label><input id="sbUrl" dir="ltr" value="https://cursiwpgzaisednzpjsi.supabase.co/rest/v1/"></div>
+   <div class="field"><label>Publishable Key</label><input id="sbKey" dir="ltr" type="password" placeholder="أدخل Publishable Key"></div>
+   <div class="field"><label>اسم الجدول</label><input id="sbTable" dir="ltr" value="my_data"></div>
+   <button class="btn" onclick="testSupabase()">اختبار الاتصال</button>
+   <div id="sbStatus" class="muted" style="margin-top:12px">لم يتم اختبار الاتصال.</div>
+  </div>
+  <div class="panel">
+   <div class="panel-title">توليد استدعاء REST API</div>
+   <div class="field"><label>العملية</label>
+    <select id="restAction">
+     <option value="GET">قراءة البيانات GET</option>
+     <option value="POST">إضافة بيانات POST</option>
+     <option value="PATCH">تعديل بيانات PATCH</option>
+     <option value="DELETE">حذف بيانات DELETE</option>
+    </select>
+   </div>
+   <button class="btn" onclick="generateREST()">إنشاء الطلب</button>
+   <pre id="restOutput">سيظهر الطلب هنا...</pre>
+   <button class="btn light" onclick="copyREST()">نسخ الطلب</button>
+  </div>
+  <div class="panel">
+   <div class="panel-title">تنبيه أمان</div>
+   <p class="muted">استخدم Publishable Key فقط في المتصفح. لا تضع Secret Key أو service_role key هنا. يجب تفعيل سياسات RLS المناسبة في Supabase.</p>
+  </div>
+ </section>
+
+ <!-- Settings -->
+ <section class="page" id="settings">
+  <div class="panel">
+   <div class="panel-title">إعدادات التطبيق</div>
+   <div class="field"><label>اسم التطبيق</label><input value="DATA PRO" disabled></div>
+   <div class="field"><label>اللغة</label><select disabled><option>العربية</option></select></div>
+   <button class="btn red" onclick="resetData()">مسح بيانات العمل الحالية</button>
+   <p class="muted">هذا الخيار يمسح البيانات الموجودة في الذاكرة فقط ولا يحذف الملفات من جهازك أو قاعدة البيانات.</p>
+  </div>
+ </section>
+
+ <footer>DATA PRO © 2026 — نظام إدارة البيانات</footer>
+</main>
 </div>
 
 <script>
-const sb = supabase.createClient("https://cursiwpgzaisednzpjsi.supabase.co","sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57");
+let headers=[],rows=[],fileName="data",loaded=false;
+
 const $=id=>document.getElementById(id);
-let wb, original=[], rows=[], parts=[], mode="text", fileName="", user=null, workbookId=null;
 
-/* ---------- رفع الملف ---------- */
-const drop=$("drop");
-["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
-["dragleave","drop"].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove("over")));
-drop.addEventListener("drop",ev=>{ev.preventDefault();if(ev.dataTransfer.files[0])load(ev.dataTransfer.files[0])});
-$("file").onchange=e=>e.target.files[0]&&load(e.target.files[0]);
-async function load(f){
-  try{
-    fileName=f.name.replace(/\.[^.]+$/,"");
-    const buf=await f.arrayBuffer();
-    wb=XLSX.read(buf,{type:"array",cellDates:true});
-    $("sheet").innerHTML=wb.SheetNames.map(n=>`<option>${n}</option>`).join("");
-    $("fname").textContent="📄 "+f.name;$("sheetRow").hidden=false;
-    pickSheet();
-  }catch(e){alert("ما قدرت أقرأ الملف: "+e.message)}
+function notify(message){
+ const n=$('notice');n.textContent=message;n.classList.add('show');
+ setTimeout(()=>n.classList.remove('show'),4000);
 }
-$("sheet").onchange=pickSheet;
-function pickSheet(){
-  original=XLSX.utils.sheet_to_json(wb.Sheets[$("sheet").value],{defval:""});
-  rows=original.slice();parts=[];$("hist").innerHTML="";
-  ["cmdCard","prevCard"].forEach(i=>$(i).hidden=false);$("partsCard").hidden=true;
-  render();chips();save();
-}
-$("reset").onclick=()=>{rows=original.slice();parts=[];$("partsCard").hidden=true;render();say("رجعت البيانات للأصل")};
-const headersOf=list=>Object.keys((list&&list[0])||rows[0]||original[0]||{});
-const headers=()=>headersOf(rows);
 
-/* ---------- عرض ---------- */
-function render(){
-  const h=headers();
-  $("prevTitle").textContent=`البيانات (${rows.length} صف)`;
-  $("cols").textContent="الأعمدة: "+h.join("، ");
-  $("prev").innerHTML=`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${
-    rows.slice(0,300).map(r=>`<tr>${h.map(x=>`<td>${fmt(r[x])}</td>`).join("")}</tr>`).join("")}</tbody></table>`+
-    (rows.length>300?`<p class="muted" style="padding:8px">يعرض أول 300 صف فقط، والتحميل فيه كل الصفوف</p>`:"");
-  $("partsCard").hidden=!parts.length;
-  $("parts").innerHTML=parts.map((p,i)=>`
-    <div class="part">
-      <div><b>${p.name}.xlsx</b><small>${p.rows.length} صف</small></div>
-      <div class="part-acts">
-        <button class="btn sm o" onclick="copyPart(${i})">نسخ</button>
-        <button class="btn sm" onclick="sendPart(${i})">إرسال</button>
-        <button class="btn sm o" onclick="dl(${i})">تحميل</button>
-      </div>
-    </div>`).join("");
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ $(''+page).classList.add('active');
+ document.querySelector(`[data-page="${page}"]`).classList.add('active');
+ const titles={dashboard:'لوحة التحكم',excel:'إدارة Excel',clean:'معالجة البيانات',split:'تقسيم البيانات',sql:'SQL Studio',supabase:'Supabase',settings:'الإعدادات'};
+ $('pageTitle').textContent=titles[page];
+ refresh();
 }
-const fmt=v=>v instanceof Date?v.toLocaleDateString("ar-SA"):String(v??"");
-function say(t,err){$("out").innerHTML=`<div class="msg ${err?"err":""}">${t}</div>`}
-function chips(){
-  const h=headers(), n=h.find(c=>isNum(original.map(r=>r[c])))||h[0];
-  const ex=[`شيل اللي ${n} أقل من 1000`,`رتب حسب ${n} تنازلي`,`قسمه على 3`,`قسم بين أحمد وسارة`,`احذف المكرر`,`خل ${h.slice(0,2).join(" و ")} بس`,`وزّع حسب ${h[0]}`];
-  $("chips").innerHTML=ex.map(e=>`<button>${e}</button>`).join("");
-  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("cmd").value=b.textContent});
-}
-const isNum=a=>{
-  const vals=a.filter(v=>String(v??"").trim()!=="");
-  return vals.length>0 && vals.some(v=>!isNaN(toNum(v)));
-};
 
-/* ---------- تبويب ---------- */
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.m;
-  $("cmd").classList.toggle("sql",mode==="sql");
-  $("cmd").placeholder=mode==="sql"?"SELECT * FROM data WHERE [الراتب] > 15000 ORDER BY [الاسم]":"اكتب طلبك بكلامك…";
+document.querySelectorAll('.nav').forEach(b=>{
+ b.addEventListener('click',()=>go(b.dataset.page));
 });
-$("cmd").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))run()});
-$("run").onclick=run;
 
-function run(){
-  const q=$("cmd").value.trim();if(!q)return;
-  try{
-    const log = mode==="sql"?runSQL(q):runText(q);
-    render();say("✓ "+log.join(" · "));
-    $("hist").insertAdjacentHTML("beforeend",`<li>${q}</li>`);save(q);
-  }catch(e){say(e.message,true)}
+function requireData(){
+ if(!headers.length){notify('ارفع ملف Excel أولاً');return false}
+ return true;
 }
 
-/* ---------- SQL ---------- */
-function runSQL(q){
-  const sql=q.replace(/\bfrom\s+(data|جدول|table)\b/ig,"FROM ?");
-  if(!/FROM \?/i.test(sql))throw new Error("استخدم FROM data في الاستعلام");
-  const n=(sql.match(/\?/g)||[]).length;
-  const res=alasql(sql,Array(n).fill(rows));
-  if(!Array.isArray(res))throw new Error("الاستعلام ما رجّع جدول");
-  rows=res;parts=[];return [`النتيجة ${rows.length} صف`];
-}
-
-/* ---------- فهم الكلام العربي ---------- */
-const norm=s=>String(s).toLowerCase()
-  .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
-  .replace(/[ًٌٍَُِّْـ]/g,"").trim();
-
-function canonical(w){
-  let s=norm(w)
-    .replace(/^(وال|بال|لل|فال|ال|و|ب|ل)(?=..)/,"")
-    .replace(/(اتهم|اتهن|كما|هما|هم|هن|كم|كن|نا|ها|ات|ين|ون|يه|ه|ي|ك)$/,"");
-  if(/^ر[وا]تب/.test(s)) return "راتب";
-  return s;
-}
-
-function toNum(v){
-  if(typeof v==="number") return Number.isFinite(v)?v:NaN;
-  let s=String(v??"")
-    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/[٬,،\sريالر\.س$]/g,"")
-    .trim();
-  if(s===""||s==="-") return NaN;
-  const n=Number(s);
-  return Number.isFinite(n)?n:NaN;
-}
-
-function parseNum(s){
-  const t=norm(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,،]/g,"");
-  const m=t.match(/(-?\d+(?:\.\d+)?)\s*(الف|الاف|الوف|ك|k|مليون|ملايين|م)?/);
-  if(!m)return null;
-  let n=Number(m[1]);
-  if(!Number.isFinite(n))return null;
-  if(/^(الف|الاف|الوف|ك|k)$/.test(m[2]||""))n*=1000;
-  if(/^(مليون|ملايين|م)$/.test(m[2]||""))n*=1e6;
-  return n;
-}
-
-const words={
-  "واحد":1,"واحده":1,"اثنين":2,"ثنين":2,"اثنان":2,"نصين":2,"ثلاث":3,"ثلاثه":3,
-  "اربع":4,"اربعه":4,"خمس":5,"خمسه":5,"ست":6,"سته":6,"سبع":7,"سبعه":7,
-  "ثمان":8,"ثمانيه":8,"تسع":9,"تسعه":9,"عشر":10,"عشره":10,"عشرين":20,"ثلاثين":30
-};
-
-function findCol(text){
-  const t=norm(text), h=headers();
-  for(const c of h){
-    const nc=norm(c), sc=canonical(c);
-    if((nc && t.includes(nc)) || (sc && t.includes(sc))) return c;
+$('fileInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  let workbook;
+  const buffer=await file.arrayBuffer();
+  if(file.name.toLowerCase().endsWith('.csv')){
+   const text=new TextDecoder('utf-8').decode(buffer);
+   const wb=XLSX.read(text,{type:'string'});
+   workbook=wb;
+  }else{
+   workbook=XLSX.read(buffer,{type:'array'});
   }
-  const toks=t.split(/[\s،,.\-()]+/).map(canonical).filter(k=>k.length>=2);
-  for(const c of h){
-    const cc=canonical(c);
-    if(cc.length>=2 && toks.includes(cc)) return c;
-  }
-  for(const c of h){
-    const cc=canonical(c);
-    if(cc.length>=3 && toks.some(k=>k.startsWith(cc)||cc.startsWith(k))) return c;
-  }
-  return null;
-}
+  const sheet=workbook.Sheets[workbook.SheetNames[0]];
+  const values=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+  if(!values.length)throw Error('الملف فارغ');
+  headers=values[0].map((v,i)=>String(v||'column_'+(i+1)));
+  rows=values.slice(1).filter(r=>r.some(v=>String(v).trim()!==''));
+  fileName=file.name.replace(/\.[^.]+$/,'');
+  loaded=true;
+  notify('تم تحميل الملف بنجاح');
+  refresh();
+  go('excel');
+ }catch(err){notify('تعذر قراءة الملف: '+err.message)}
+ e.target.value='';
+});
 
-function findCols(text){
-  const t=norm(text), toks=t.split(/[\s،,.\-()]+/).map(canonical);
-  return headers().filter(c=>{
-    const nc=norm(c), cc=canonical(c);
-    return (nc && t.includes(nc)) || (cc && (t.includes(cc) || toks.includes(cc)));
+function refresh(){
+ $('statRows').textContent=rows.length;
+ $('statCols').textContent=headers.length;
+ $('statStatus').textContent=loaded?'محمل':'جاهز';
+ $('statFile').textContent=loaded?'1':'0';
+ $('currentFile').textContent=fileName;
+ $('recordCount').textContent=rows.length;
+ $('tableBadge').textContent=headers.length+' عمود';
+
+ const selects=['columnSelect','splitColumn'];
+ selects.forEach(id=>{
+  const s=$(id),old=s.value;
+  s.innerHTML=headers.map((h,i)=>`<option value="${i}">${escapeHTML(h)}</option>`).join('');
+  if(headers.length)s.value=old||'0';
+ });
+
+ if(!headers.length){
+  $('tablePreview').innerHTML='<div class="empty">ارفع ملفاً لعرض البيانات</div>';
+ }else{
+  let html='<table><thead><tr>'+headers.map(h=>'<th>'+escapeHTML(h)+'</th>').join('')+'</tr></thead><tbody>';
+  rows.slice(0,100).forEach(r=>{
+   html+='<tr>'+headers.map((_,i)=>'<td>'+escapeHTML(r[i])+'</td>').join('')+'</tr>';
   });
+  html+='</tbody></table>';
+  if(rows.length>100)html+='<p class="muted">تظهر أول 100 صف فقط في المعاينة.</p>';
+  $('tablePreview').innerHTML=html;
+ }
+ $('newRowFields').innerHTML=headers.map((h,i)=>`
+ <div class="field"><label>${escapeHTML(h)}</label>
+ <input class="new-row-value" data-index="${i}" placeholder="${escapeHTML(h)}"></div>`).join('');
 }
 
-function cmp(a,op,b){
-  if(op==="contains") return norm(a).includes(norm(b));
-  if(op==="="||op==="!="){
-    const na=toNum(a), nb=typeof b==="number"?b:toNum(b);
-    const eq=(!isNaN(na)&&!isNaN(nb)) ? na===nb : norm(a)===norm(b);
-    return op==="="?eq:!eq;
-  }
-  const na=toNum(a), nb=typeof b==="number"?b:toNum(b);
-  if(isNaN(na)||isNaN(nb)) return false;
-  if(op==="<") return na<nb;
-  if(op===">") return na>nb;
-  if(op==="<=") return na<=nb;
-  if(op===">=") return na>=nb;
-  return false;
+function escapeHTML(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function parseCond(s){
-  const t=norm(s);
-  let col=findCol(s);
-  let op=null;
-
-  if(/اقل من او يساوي|اصغر من او يساوي|اصغر او يساوي|ادنى او يساوي|<=/.test(t))op="<=";
-  else if(/اكثر من او يساوي|اكبر من او يساوي|اكبر او يساوي|اعلى او يساوي|>=/.test(t))op=">=";
-  else if(/اقل|اصغر|تحت|دون|نازل|انقص|<|ما يوصل|ما يبلغ|ما يتعدى/.test(t))op="<";
-  else if(/اكثر|اكبر|فوق|يزيد|اعلى|متجاوز|>|يتعدى/.test(t))op=">";
-  else if(/فيه|يحتوي|فيها|تحتوي|ضمن|يشمل|بداخله|بداخلها/.test(t))op="contains";
-  else if(/لا يساوي|مو |ليس|غير|ما هو|ما هي|مش |!=/.test(t))op="!=";
-  else if(/يساوي|=|هو|هي|اسمه|اسمها|رقمه|رقمها|نوعه|نوعها|حالته|حالتها/.test(t))op="=";
-
-  if(!col && op && !["contains","=","!="].includes(op)){
-    col=headers().find(c=>isNum(rows.map(r=>r[c])));
-  }
-  if(!col||!op)return null;
-
-  let val=parseNum(t);
-  if(op==="contains"||op==="="||op==="!="){
-    const m=s.match(/(?:يساوي|=|فيه|فيها|يحتوي|تحتوي|ضمن|يشمل|هو|هي|اسمه|اسمها|رقمه|رقمها|نوعه|نوعها|حالته|حالتها|مو|ليس|غير|مش)\s+["'«]?([^"'»]+?)["'»]?$/);
-    if(m)val=isNaN(toNum(m[1].trim()))?m[1].trim():toNum(m[1].trim());
-    else if(val===null)return null;
-  }
-  if(val===null)return null;
-  return {col,op,val};
-}
-const opAr={"<":"أقل من",">":"أكثر من","<=":"≤",">=":"≥","=":"يساوي","!=":"لا يساوي","contains":"فيه"};
-
-function runText(q){
-  const steps=q.split(/\s*(?:،|,|\.|\n| ثم | وبعدين | بعدين | وبعدها | عقبها | و(?=(?:قسم|قسّم|رتب|احذف|شيل|امسح|خل|خلي|وزع|وزّع|فلتر|صف|اعرض|احسب)))\s*/).filter(Boolean);
-  const log=[];
-  for(const st of steps){const r=step(st);if(!r)throw new Error(`ما فهمت: «${st}». جرّب صياغة ثانية أو استخدم SQL. الأعمدة: ${headers().join("، ")}`);log.push(r)}
-  return log;
+function deleteColumn(){
+ if(!requireData())return;
+ const i=+$('columnSelect').value;
+ headers.splice(i,1);
+ rows=rows.map(r=>r.filter((_,j)=>j!==i));
+ refresh();notify('تم حذف العمود');
 }
 
-function step(s){
-  const t=norm(s.replace(/ّ/g,""));
-
-  if(/مكرر|تكرار|المتكرر|مكرره|مكررات|دوبليكيت/.test(t)){
-    const c=findCol(s);const seen=new Set(),b=rows.length;
-    rows=rows.filter(r=>{const k=c?norm(r[c]):JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true});
-    return `حذفت ${b-rows.length} مكرر`;
-  }
-
-  if(/(فاضي|فارغ|الفاضيه|الفارغه|فاضيه|فارغه|خالي|خاليه|فاضيين|فارغين)/.test(t)&&/(احذف|شيل|امسح|طير|ابعد|استبعد)/.test(t)){
-    const c=findCol(s),b=rows.length;
-    rows=rows.filter(r=>c?String(r[c]).trim()!=="":Object.values(r).some(v=>String(v).trim()!==""));
-    return `حذفت ${b-rows.length} صف فاضي`;
-  }
-
-  if(/(احذف|شيل|امسح|طير|ابعد|استبعد|خل|خلي|ابق|اعرض|فلتر|صف|طلع|هات|بس اللي|بس الي|اللي|الي)/.test(t)&&/(اللي|الي|الذي|التي|اذا|لو|اقل|اكثر|اكبر|اصغر|تحت|فوق|يساوي|فيه|يحتوي|مو|مش|ليس|غير)/.test(t)){
-    const c=parseCond(s);
-    if(c){
-      const del=/(احذف|شيل|امسح|طير|ابعد|استبعد)/.test(t),b=rows.length;
-      rows=rows.filter(r=>del!==cmp(r[c.col],c.op,c.val));parts=[];
-      return `${del?"حذفت":"أبقيت"} اللي ${c.col} ${opAr[c.op]} ${c.val.toLocaleString?c.val.toLocaleString("ar"):c.val} (${del?b-rows.length:rows.length} صف)`;
-    }
-  }
-
-  if(/(عمود|اعمده|الاعمده|خانه|خانات|بس|فقط|لحاله|لحالها)/.test(t)&&/(خل|خلي|ابق|اعرض|احذف|شيل|امسح|طير)/.test(t)){
-    const cs=findCols(s);
-    if(cs.length){
-      if(/(احذف|شيل|امسح|طير)/.test(t)){rows=rows.map(r=>{const o={...r};cs.forEach(c=>delete o[c]);return o});return `حذفت عمود ${cs.join("، ")}`}
-      rows=rows.map(r=>Object.fromEntries(cs.map(c=>[c,r[c]])));return `أبقيت ${cs.join("، ")}`;
-    }
-  }
-
-  if(/(رتب|ترتيب|فرز|صفف|نظم)/.test(t)){
-    const c=findCol(s)||headers()[0],desc=/(تنازلي|الاكبر|الاعلى|من الكبير|من الاعلى|عكسي|نزول)/.test(t);
-    rows=rows.slice().sort((a,b)=>{const x=toNum(a[c]),y=toNum(b[c]);const r=!isNaN(x)&&!isNaN(y)?x-y:String(a[c]).localeCompare(String(b[c]),"ar");return desc?-r:r});
-    return `رتبت حسب ${c} ${desc?"تنازلي":"تصاعدي"}`;
-  }
-
-  let m=t.match(/(اعلى|اكبر|اكثر|اقل|اصغر|ادنى|اول|اخر|بدايه|نهايه)\s*(\d+)/);
-  if(m){
-    const n=+m[2],c=findCol(s);let r=rows.slice();
-    if(c&&/(اعلى|اكبر|اكثر|اقل|اصغر|ادنى)/.test(m[1])){const d=/(اعلى|اكبر|اكثر)/.test(m[1]);r.sort((a,b)=>d?toNum(b[c])-toNum(a[c]):toNum(a[c])-toNum(b[c]))}
-    rows=/(اخر|نهايه)/.test(m[1])?r.slice(-n):r.slice(0,n);
-    return `أخذت ${m[1]} ${n}`;
-  }
-
-  if(/(مجموع|اجمالي|المجموع|الاجمالي|متوسط|معدل|عدد|كم)/.test(t)&&!/(^|\s)و?(قسم|وزع|اقسم)/.test(t)){
-    const c=findCol(s),g=(t.match(/(?:لكل|حسب|على حسب)\s+(\S+)/)||[])[1],gc=g?findCol(g):null;
-    const agg=/(متوسط|معدل)/.test(t)?"avg":/(عدد|كم)/.test(t)&&!/(مجموع|اجمالي|المجموع|الاجمالي)/.test(t)?"count":"sum";
-    const f=a=>agg==="count"?a.length:(a.reduce((s,r)=>s+(toNum(r[c])||0),0)/(agg==="avg"?a.length||1:1));
-    const name={sum:"المجموع",avg:"المتوسط",count:"العدد"}[agg];
-    if(gc){
-      const grp={};rows.forEach(r=>(grp[r[gc]]??=[]).push(r));
-      rows=Object.entries(grp).map(([k,a])=>({[gc]:k,[name+(c&&agg!=="count"?" "+c:"")]:+f(a).toFixed(2)}));parts=[];
-      return `${name} لكل ${gc}`;
-    }
-    if(agg!=="count"&&!c)return null;
-    const v=+f(rows).toFixed(2);return `${name}${c&&agg!=="count"?" "+c:""} = ${v.toLocaleString("ar")}`;
-  }
-
-  if(/(^|\s)و?(وزع|قسم|افصل|فصل|جزئ)/.test(t)&&/(حسب|على كل|لكل|بحسب)/.test(t)&&!/\d/.test(t)){
-    const c=findCol(s.split(/حسب|لكل|على كل|بحسب/).pop())||findCol(s);
-    if(c){
-      const g={};rows.forEach(r=>(g[r[c]||"بدون"]??=[]).push(r));
-      parts=Object.entries(g).map(([k,a])=>({name:String(k),rows:a}));
-      return `فصلت إلى ${parts.length} ملف حسب ${c}`;
-    }
-  }
-
-  if(/(^|\s)و?(قسم|وزع|اقسم|تقسيم|توزيع|فرق|فصل)/.test(t)){
-    const after=s.replace(/ّ/g,"").split(/(?:بين|على|لـ|ل\s)/).slice(1).join(" ").trim();
-    let n=parseNum(after||t);const wn=norm(after).split(/\s+/).find(w=>words[w]);if(!n&&wn)n=words[wn];
-    let names=[];
-    if(!n&&after){names=after.split(/\s*(?:،|,| و|\sو\s)\s*/).map(x=>x.replace(/^و/,"").replace(/(الباقي|الكل|الملف|الباقين)/g,"").trim()).filter(Boolean)}
-    if(names.length<2&&!n)return null;
-    const k=names.length>=2?names.length:n,size=Math.ceil(rows.length/k);
-    parts=Array.from({length:k},(_,i)=>({name:names[i]||`${fileName} - جزء ${i+1}`,rows:rows.filter((_,j)=>j%k===i)}));
-    if(/(متتالي|بالترتيب|كل واحد قطعه|وراء بعض|ورا بعض)/.test(t))parts=parts.map((p,i)=>({...p,rows:rows.slice(i*size,(i+1)*size)}));
-    return `قسمت ${rows.length} صف على ${k}: ${parts.map(p=>p.name+" ("+p.rows.length+")").join("، ")}`;
-  }
-
-  return null;
+function trimData(){
+ if(!requireData())return;
+ rows=rows.map(r=>r.map(v=>typeof v==='string'?v.trim():v));
+ headers=headers.map(v=>v.trim());
+ refresh();notify('تم تنظيف المسافات');
 }
 
-/* ---------- نسخ وإرسال وتحميل ---------- */
-function rowsToTSV(list){
-  const h=headersOf(list);
-  return [h.join("\t"),...list.map(r=>h.map(c=>fmt(r[c])).join("\t"))].join("\n");
+function removeEmpty(){
+ if(!requireData())return;
+ const before=rows.length;
+ rows=rows.filter(r=>r.some(v=>String(v??'').trim()!==''));
+ refresh();notify('تم حذف '+(before-rows.length)+' صف فارغ');
 }
-function rowsToText(title,list){
-  const h=headersOf(list);
-  const lines=[`📌 ${title} (${list.length} صف)`,h.join(" | "),"—".repeat(24)];
-  list.forEach(r=>lines.push(h.map(c=>fmt(r[c])).join(" | ")));
-  return lines.join("\n");
+
+function removeDuplicates(){
+ if(!requireData())return;
+ const before=rows.length,seen=new Set();
+ rows=rows.filter(r=>{
+  const key=JSON.stringify(r);
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ });
+ refresh();notify('تم حذف '+(before-rows.length)+' صف مكرر');
 }
-function partFile(p){
-  const w=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(w,sheetOf(p.rows),"Sheet1");
-  const out=XLSX.write(w,{bookType:"xlsx",type:"array"});
-  return new File([out],p.name+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+
+function addColumn(){
+ if(!requireData())return;
+ const name=$('newColumn').value.trim();
+ const value=$('newValue').value;
+ if(!name)return notify('أدخل اسم العمود');
+ if(headers.includes(name))return notify('العمود موجود مسبقاً');
+ headers.push(name);
+ rows.forEach(r=>r.push(value));
+ $('newColumn').value='';$('newValue').value='';
+ refresh();notify('تمت إضافة العمود');
 }
-async function copyText(txt,msg){
-  try{
-    await navigator.clipboard.writeText(txt);
-  }catch{
-    const ta=document.createElement("textarea");
-    ta.value=txt;document.body.appendChild(ta);ta.select();
-    document.execCommand("copy");ta.remove();
+
+function addRow(){
+ if(!requireData())return;
+ const values=[...document.querySelectorAll('.new-row-value')].map(x=>x.value);
+ rows.push(values);
+ refresh();notify('تمت إضافة الصف');
+}
+
+function makeWorkbook(dataHeaders,dataRows,sheetName='البيانات'){
+ const wb=XLSX.utils.book_new();
+ const ws=XLSX.utils.aoa_to_sheet([dataHeaders,...dataRows]);
+ ws['!views']=[{rightToLeft:true}];
+ ws['!cols']=dataHeaders.map((h,i)=>({
+  wch:Math.min(40,Math.max(14,String(h).length+5,
+  ...dataRows.slice(0,100).map(r=>String(r[i]??'').length+2)))
+ }));
+ XLSX.utils.book_append_sheet(wb,ws,sheetName);
+ return wb;
+}
+
+function exportExcel(){
+ if(!requireData())return;
+ XLSX.writeFile(makeWorkbook(headers,rows),fileName+'_final.xlsx');
+}
+
+function exportCSV(){
+ if(!requireData())return;
+ const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ download('\ufeff'+csv,fileName+'.csv','text/csv;charset=utf-8');
+}
+
+function download(content,name,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function splitData(){
+ if(!requireData())return;
+ const col=+$('splitColumn').value;
+ const groups=new Map();
+ rows.forEach(r=>{
+  const key=String(r[col]??'غير محدد').trim()||'غير محدد';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ });
+ const type=$('splitType').value;
+ let html='';
+ [...groups.entries()].forEach(([name,data],i)=>{
+  html+=`<div style="padding:10px;border-bottom:1px solid #eee">
+   <strong>${escapeHTML(name)}</strong>
+   <span class="badge">${data.length} صف</span>
+  </div>`;
+ });
+ $('splitResults').innerHTML=html||'لا توجد بيانات';
+
+ if(type==='sheets'){
+  const wb=XLSX.utils.book_new();
+  let i=1;
+  groups.forEach((data,name)=>{
+   const ws=XLSX.utils.aoa_to_sheet([headers,...data]);
+   ws['!views']=[{rightToLeft:true}];
+   const safeName=('قسم '+i).slice(0,31);
+   XLSX.utils.book_append_sheet(wb,ws,safeName);
+   i++;
+  });
+  XLSX.writeFile(wb,fileName+'_تقسيم.xlsx');
+ }else{
+  let i=1;
+  groups.forEach((data,name)=>{
+   XLSX.writeFile(makeWorkbook(headers,data),'قسم_'+i+'.xlsx');
+   i++;
+  });
+ }
+ notify('تم تقسيم البيانات');
+}
+
+function sqlName(v){
+ return '"'+String(v).replace(/"/g,'""')+'"';
+}
+
+function generateSQL(){
+ if(!requireData())return;
+ const table=$('sqlTable').value.trim();
+ if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table))return notify('اسم الجدول غير صالح');
+ const t='public.'+sqlName(table);
+ const cols=headers.map((h,i)=>sqlName(
+  h.trim().replace(/[^a-zA-Z0-9_\u0600-\u06ff]/g,'_')||'column_'+i
+ ));
+ let sql='';
+ const action=$('sqlAction').value;
+
+ if(action==='create'){
+  sql=`CREATE TABLE ${t} (\n id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n`;
+  sql+=cols.map(c=>' '+c+' text').join(',\n');
+  sql+='\n);';
+ }else if(action==='insert'){
+  sql=rows.map(r=>
+   `INSERT INTO ${t} (${cols.join(', ')}) VALUES (`+
+   r.map(v=>v===null||v===undefined||v===''?'NULL':"'"+String(v).replace(/'/g,"''")+"'").join(', ')+
+   ');'
+  ).join('\n');
+ }else if(action==='update'){
+  sql=`-- غيّر اسم العمود والقيمة ومعيار WHERE قبل التنفيذ\nUPDATE ${t}\nSET ${cols[0]} = 'القيمة الجديدة'\nWHERE id = 1;`;
+ }else if(action==='delete'){
+  sql=`-- غيّر الشرط قبل التنفيذ\nDELETE FROM ${t}\nWHERE id = 1;`;
+ }else{
+  sql=`DROP TABLE IF EXISTS ${t};`;
+ }
+ $('sqlOutput').value=sql;
+ notify('تم إنشاء كود SQL');
+}
+
+function copySQL(){
+ const text=$('sqlOutput').value;
+ if(!text)return notify('لا يوجد كود');
+ navigator.clipboard.writeText(text).then(()=>notify('تم نسخ الكود')).catch(()=>notify('تعذر النسخ'));
+}
+
+function downloadSQL(){
+ const text=$('sqlOutput').value;
+ if(!text)return notify('لا يوجد كود');
+ download(text,'database.sql','text/sql;charset=utf-8');
+}
+
+function supabaseConfig(){
+ return {
+  url:$('sbUrl').value.trim().replace(/\/?$/,'/'),
+  key:$('sbKey').value.trim(),
+  table:$('sbTable').value.trim()
+ };
+}
+
+async function testSupabase(){
+ const c=supabaseConfig();
+ if(!c.key)return notify('أدخل Publishable Key');
+ if(!c.url.startsWith('https://'))return notify('رابط Supabase غير صحيح');
+ $('sbStatus').textContent='جاري اختبار الاتصال...';
+ try{
+  const response=await fetch(c.url+c.table+'?select=*&limit=1',{
+   headers:{apikey:c.key,Authorization:'Bearer '+c.key}
+  });
+  if(response.ok){
+   $('sbStatus').textContent='✓ تم الاتصال بنجاح. الجدول متاح.';
+  }else{
+   $('sbStatus').textContent='تعذر الوصول للجدول. تحقق من الاسم والصلاحيات. HTTP '+response.status;
   }
-  say(msg||"✓ تم النسخ، الصقه مباشرة");
-}
-async function sendData(title,list,fileObj){
-  const txt=rowsToText(title,list);
-  try{
-    if(navigator.share){
-      const payload={title,text:txt};
-      if(fileObj && navigator.canShare && navigator.canShare({files:[fileObj]})){
-        payload.files=[fileObj];
-      }
-      await navigator.share(payload);
-      say(`✓ تم إرسال «${title}»`);
-      return;
-    }
-  }catch(e){
-    if(e && e.name==="AbortError"){say("تم إلغاء الإرسال");return;}
-  }
-  await copyText(txt,`✓ نسخت «${title}» وفتحت واتساب للإرسال`);
-  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+ }catch(e){
+  $('sbStatus').textContent='فشل الاتصال. تحقق من الإنترنت وإعدادات Supabase.';
+ }
 }
 
-window.copyPart=async i=>{
-  const p=parts[i];if(!p)return;
-  await copyText(rowsToTSV(p.rows),`✓ نسخت «${p.name}» (${p.rows.length} صف) — الصقه في Excel أو أي محادثة`);
-};
-window.sendPart=async i=>{
-  const p=parts[i];if(!p)return;
-  await sendData(p.name,p.rows,partFile(p));
-};
-$("copyAllParts").onclick=async()=>{
-  const txt=parts.map(p=>rowsToText(p.name,p.rows)).join("\n\n════════════════════\n\n");
-  await copyText(txt,`✓ نسخت كل الملفات الناتجة (${parts.length} ملف)`);
-};
-$("shareCur").onclick=async()=>{
-  const w=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(w,sheetOf(rows),"Sheet1");
-  const out=XLSX.write(w,{bookType:"xlsx",type:"array"});
-  const f=new File([out],fileName+" - معدل.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-  await sendData(fileName+" - معدل",rows,f);
-};
-
-function sheetOf(r){return XLSX.utils.json_to_sheet(r)}
-window.dl=i=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,sheetOf(parts[i].rows),"Sheet1");XLSX.writeFile(w,parts[i].name+".xlsx")};
-$("dlAll").onclick=()=>{const w=XLSX.utils.book_new();parts.forEach(p=>XLSX.utils.book_append_sheet(w,sheetOf(p.rows),p.name.slice(0,31).replace(/[\\/?*\[\]:]/g,"")));XLSX.writeFile(w,fileName+" - مقسم.xlsx")};
-$("dlCur").onclick=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,sheetOf(rows),"Sheet1");XLSX.writeFile(w,fileName+" - معدل.xlsx")};
-$("copy").onclick=async()=>{await copyText(rowsToTSV(rows),"✓ نسخت الجدول، الصقه في Excel مباشرة")};
-
-/* ---------- حفظ في الحساب (اختياري) ---------- */
-sb.auth.getUser().then(({data})=>{user=data.user;$("who").textContent=user?"☁ يحفظ في حسابك: "+user.email:"سجّل دخول من الصفحة الرئيسية عشان يتحفظ شغلك"});
-async function save(cmd){
-  if(!user)return;
-  try{
-    const sheet_data=rows.slice(0,5000);
-    if(!workbookId){const {data}=await sb.from("workbooks").insert({name:fileName,sheet_data}).select("id").single();workbookId=data?.id}
-    else await sb.from("workbooks").update({sheet_data}).eq("id",workbookId);
-    if(cmd&&workbookId)await sb.from("commands").insert({workbook_id:workbookId,kind:mode,prompt:cmd,result_summary:$("out").innerText.slice(0,500)});
-  }catch(e){console.warn(e)}
+function generateREST(){
+ const c=supabaseConfig();
+ if(!c.key||!c.table)return notify('أدخل بيانات الاتصال والجدول');
+ if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c.table))return notify('اسم الجدول غير صالح');
+ const action=$('restAction').value;
+ let body='';
+ if(action==='POST'){
+  body='\nBody: '+JSON.stringify(rows.length?Object.fromEntries(headers.map((h,i)=>[h,rows[0][i]])):{},null,2);
+ }
+ if(action==='PATCH')body='\nQuery: ?id=eq.1\nBody: {"column":"new value"}';
+ if(action==='DELETE')body='\nQuery: ?id=eq.1';
+ const request=`${action} ${c.url+c.table+(action==='GET'?'?select=*':'')}\nHeaders:\napikey: ${c.key}\nAuthorization: Bearer ${c.key}\nContent-Type: application/json\nPrefer: return=representation${body}`;
+ $('restOutput').textContent=request;
 }
+
+function copyREST(){
+ navigator.clipboard.writeText($('restOutput').textContent)
+ .then(()=>notify('تم نسخ الطلب'))
+ .catch(()=>notify('تعذر النسخ'));
+}
+
+function resetData(){
+ if(!confirm('هل تريد مسح بيانات العمل الحالية؟'))return;
+ headers=[];rows=[];fileName='data';loaded=false;
+ refresh();go('dashboard');notify('تم مسح بيانات العمل');
+}
+
+refresh();
 </script>
-</body></html>
+</body>
+</html>
