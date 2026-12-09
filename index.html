@@ -1,546 +1,117 @@
-
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DATA PRO | إدارة بيانات Excel</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محاكاة وكالة الفضاء</title>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--text:#172033;--muted:#788399;--line:#e6eaf1;--blue:#315bea;--dark:#172b50;--green:#14966b;--red:#d94b59;--shadow:0 5px 22px #182b5010}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Tajawal,Arial,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0}
-header{background:var(--dark);color:white;padding:19px 25px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-.logo span{color:#8eabff}
-header small{color:#c4d0e5}
-.container{max-width:1450px;margin:auto;padding:22px}
-.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
-.btn{padding:10px 15px;border-radius:9px;font-weight:700;transition:.2s}
-.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
-.primary{background:var(--blue);color:white}
-.secondary{background:#edf1ff;color:#315bea}
-.success{background:#e6f7f0;color:#11835e}
-.danger{background:#fff0f1;color:#c43c4a}
-.darkbtn{background:var(--dark);color:white}
-.light{background:white;border:1px solid var(--line);color:var(--text)}
-.small{padding:7px 10px;font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:19px;margin-bottom:17px;box-shadow:var(--shadow)}
-.card h2{font-size:18px;margin:0 0 15px}
-.card h3{font-size:15px;margin:0 0 12px}
-.muted{color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
-.stat{background:white;padding:17px;border:1px solid var(--line);border-radius:13px}
-.stat strong{display:block;font-size:26px;color:var(--dark);margin-top:5px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
-.tab{padding:11px 17px;background:white;border:1px solid var(--line);border-radius:9px;color:#536078;font-weight:700}
-.tab.active{background:var(--dark);color:white}
-.panel{display:none}.panel.active{display:block}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1}
-.field label{font-size:13px;font-weight:700;color:#536078}
-input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:white;color:var(--text);min-width:0;width:100%;outline:none}
-input:focus,select:focus,textarea:focus{border-color:#7894ff;box-shadow:0 0 0 3px #315bea12}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:570px}
-table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;background:white}
-th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right}
-th{background:#f4f6fb;position:sticky;top:0;z-index:1;font-weight:800}
-tr:hover td{background:#fafbff}
-td input{min-width:100px;padding:6px;border-radius:5px}
-.empty{text-align:center;padding:40px;color:var(--muted)}
-.rule{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 1fr auto;gap:8px;align-items:center;margin:8px 0}
-.person{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:10px;margin-top:9px;flex-wrap:wrap}
-.person-name{font-weight:800}
-.person-actions{display:flex;gap:7px;flex-wrap:wrap}
-.notice{background:#f0f4ff;border:1px solid #dce5ff;color:#344d9b;padding:12px;border-radius:9px;font-size:13px;line-height:1.8;margin:12px 0}
-.warning{background:#fff8e9;border-color:#f2e1b6;color:#805b12}
-hr{border:0;border-top:1px solid var(--line);margin:17px 0}
-#toast{position:fixed;bottom:20px;left:20px;background:#172b50;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:20;box-shadow:var(--shadow)}
-@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.container{padding:12px}.rule{grid-template-columns:1fr 1fr}.rule button{grid-column:span 2}}
-@media(max-width:450px){.stats{grid-template-columns:1fr 1fr}.card{padding:13px}}
-</style>
-</head>
-<body>
-<header>
- <div>
-  <div class="logo">DATA <span>PRO</span></div>
-  <small>منصة ذكية لمعالجة وإدارة ملفات Excel</small>
- </div>
- <div><small id="fileStatus">لم يتم تحميل ملف بعد</small></div>
-</header>
-
-<main class="container">
- <div class="topbar">
-  <label class="btn primary" for="fileInput">＋ رفع ملف Excel</label>
-  <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
-  <button class="btn secondary" onclick="restoreOriginal()">استعادة الملف الأصلي</button>
-  <button class="btn light" onclick="undo()">↶ تراجع عن آخر تعديل</button>
-  <button class="btn light" onclick="downloadAll()">تنزيل الملف الحالي</button>
- </div>
-
- <section class="stats">
-  <div class="stat"><span class="muted">عدد السجلات</span><strong id="statRows">0</strong></div>
-  <div class="stat"><span class="muted">عدد الأعمدة</span><strong id="statCols">0</strong></div>
-  <div class="stat"><span class="muted">السجلات المعروضة</span><strong id="statShown">0</strong></div>
-  <div class="stat"><span class="muted">عدد التوزيعات</span><strong id="statPeople">0</strong></div>
- </section>
-
- <nav class="tabs">
-  <button class="tab active" data-tab="data">البيانات</button>
-  <button class="tab" data-tab="smart">الحذف والتعديل الذكي</button>
-  <button class="tab" data-tab="columns">إدارة الأعمدة</button>
-  <button class="tab" data-tab="distribution">التوزيع والملفات</button>
-  <button class="tab" data-tab="settings">إعدادات الروابط</button>
- </nav>
-
- <section class="panel active" id="data">
-  <div class="card">
-   <h2>ملف البيانات</h2>
-   <div class="row">
-    <div class="field"><label>بحث في جميع البيانات</label><input id="searchInput" placeholder="اكتب كلمة أو رقم..." oninput="renderTable()"></div>
-    <div class="field"><label>ترتيب حسب العمود</label><select id="sortColumn"></select></div>
-    <div class="field"><label>الاتجاه</label><select id="sortDirection"><option value="asc">تصاعدي</option><option value="desc">تنازلي</option></select></div>
-    <button class="btn secondary" onclick="sortData()">ترتيب</button>
-   </div>
-   <div class="notice">تقدر تعدّل أي خلية مباشرة من الجدول. التعديلات تحفظ داخل الصفحة، وتقدر تتراجع عنها أو تستعيد النسخة الأصلية.</div>
-   <div class="table-wrap" id="tableContainer"><div class="empty">ارفع ملف Excel للبدء</div></div>
-   <div class="muted" style="margin-top:10px" id="tableInfo"></div>
-  </div>
-  <div class="card">
-   <h3>إضافة سجل جديد</h3>
-   <div id="newRowFields" class="row"></div>
-   <button class="btn success" style="margin-top:12px" onclick="addRow()">＋ إضافة السجل</button>
-  </div>
- </section>
-
- <section class="panel" id="smart">
-  <div class="card">
-   <h2>الحذف الذكي حسب الشروط</h2>
-   <p class="muted">حدد العمود والشرط والقيمة، وتقدر تضيف أكثر من شرط.</p>
-   <div id="rules"></div>
-   <button class="btn secondary small" onclick="addRule()">＋ إضافة شرط</button>
-   <hr>
-   <div class="row">
-    <div class="field"><label>طريقة تطبيق الشروط</label>
-     <select id="ruleMode"><option value="and">تحقق جميع الشروط (AND)</option><option value="or">تحقق أي شرط (OR)</option></select>
-    </div>
-    <button class="btn secondary" onclick="previewDelete()">معاينة النتائج</button>
-    <button class="btn danger" onclick="deleteMatching()">حذف السجلات المطابقة</button>
-   </div>
-   <div class="notice" id="previewResult">المعاينة تظهر هنا قبل الحذف.</div>
-  </div>
-  <div class="card">
-   <h2>تعديل جماعي للقيم</h2>
-   <div class="row">
-    <div class="field"><label>العمود المراد تعديله</label><select id="editColumn"></select></div>
-    <div class="field"><label>القيمة القديمة (اتركها فارغة لتعديل الكل)</label><input id="oldValue" placeholder="القيمة الحالية"></div>
-    <div class="field"><label>القيمة الجديدة</label><input id="newValue" placeholder="القيمة الجديدة"></div>
-   </div>
-   <button class="btn primary" style="margin-top:12px" onclick="bulkEdit()">تنفيذ التعديل الجماعي</button>
-  </div>
-  <div class="card">
-   <h2>حذف صفوف فارغة أو مكررة</h2>
-   <div class="row">
-    <button class="btn danger" onclick="removeEmptyRows()">حذف الصفوف الفارغة</button>
-    <button class="btn danger" onclick="removeDuplicates()">حذف السجلات المكررة</button>
-   </div>
-  </div>
- </section>
-
- <section class="panel" id="columns">
-  <div class="card">
-   <h2>إدارة الأعمدة</h2>
-   <div class="row">
-    <div class="field"><label>اسم العمود الجديد</label><input id="newColumnName" placeholder="مثال: المدينة"></div>
-    <button class="btn success" onclick="addColumn()">إضافة عمود</button>
-   </div>
-   <hr>
-   <div class="row">
-    <div class="field"><label>اختر عمودًا لحذفه</label><select id="deleteColumn"></select></div>
-    <button class="btn danger" onclick="deleteColumn()">حذف العمود</button>
-   </div>
-   <hr>
-   <h3>إعادة تسمية عمود</h3>
-   <div class="row">
-    <div class="field"><label>العمود الحالي</label><select id="renameColumn"></select></div>
-    <div class="field"><label>الاسم الجديد</label><input id="renameValue" placeholder="الاسم الجديد"></div>
-    <button class="btn secondary" onclick="renameColumn()">تغيير الاسم</button>
-   </div>
-  </div>
- </section>
-
- <section class="panel" id="distribution">
-  <div class="card">
-   <h2>التوزيع العشوائي المتوازن</h2>
-   <p class="muted">وزّع السجلات على الأشخاص بالتساوي قدر الإمكان، والفرق بين أعدادهم لا يتجاوز سجلًا واحدًا.</p>
-   <div class="field">
-    <label>أسماء الأشخاص (كل اسم في سطر مستقل)</label>
-    <textarea id="peopleNames" rows="5" placeholder="نورة&#10;عائشة&#10;عنود"></textarea>
-   </div>
-   <div class="row" style="margin-top:12px">
-    <button class="btn primary" onclick="distribute()">ابدأ التوزيع العشوائي</button>
-    <button class="btn light" onclick="clearDistribution()">مسح التوزيع</button>
-   </div>
-   <div class="notice warning">ملاحظة: التوزيع يعتمد على البيانات الحالية بعد التعديلات، وليس على النسخة الأصلية.</div>
-  </div>
-  <div class="card">
-   <h2>ملفات الأشخاص</h2>
-   <div id="distributionResults" class="muted">لم يتم إجراء توزيع بعد.</div>
-   <hr>
-   <button class="btn success" onclick="downloadZip()">تنزيل جميع الملفات ZIP</button>
-   <button class="btn darkbtn" onclick="downloadAll()">تنزيل ملف البيانات الكامل</button>
-  </div>
- </section>
-
- <section class="panel" id="settings">
-  <div class="card">
-   <h2>إعدادات التخزين السحابي</h2>
-   <p class="muted">لإنشاء روابط Excel قابلة للمشاركة من أي جهاز، اربط الموقع بـ Supabase Storage.</p>
-   <div class="field"><label>رابط مشروع Supabase</label><input id="supabaseUrl" placeholder="https://YOUR-PROJECT.supabase.co"></div>
-   <div class="field" style="margin-top:10px"><label>Publishable Key</label><input id="supabaseKey" placeholder="sb_publishable_..."></div>
-   <div class="field" style="margin-top:10px"><label>اسم Storage Bucket</label><input id="bucketName" placeholder="مثال: excel-files"></div>
-   <div class="notice warning">أنشئ Bucket في Supabase Storage واجعله Public حتى تكون الروابط قابلة للفتح. استخدم Publishable Key فقط، ولا تضع Secret أو Service Role Key داخل HTML.</div>
-   <button class="btn primary" onclick="saveSettings()">حفظ الإعدادات</button>
-   <button class="btn secondary" onclick="testSettings()">فحص الاتصال</button>
-   <p class="muted" id="connectionStatus"></p>
-  </div>
- </section>
-</main>
-<div id="toast"></div>
-
+:root{--bg:#0b1020;--p:#141b33;--t:#e6ebff;--m:#8a96bf;--a:#4cc9f0;--g:#52d273;--r:#ff5d6c;--y:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,Tahoma,sans-serif;line-height:1.6}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 16px;background:var(--p);position:sticky;top:0;z-index:5}
+header b{color:var(--a)}nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+button,select{background:#1f2a4d;color:var(--t);border:1px solid #2d3b6b;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--a)}button.on{background:var(--a);color:#001}button:disabled{opacity:.4}
+main{padding:0 16px 40px;max-width:1100px;margin:auto}.card{background:var(--p);border-radius:12px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tip{border-right:4px solid var(--y);background:#221f12;padding:8px 12px;border-radius:6px;color:#f3e2b0;margin:10px 0}
+.m{color:var(--m);font-size:.9em}.ok{color:var(--g)}.bad{color:var(--r)}
+.bar{height:6px;background:#27315a;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+#toast{position:fixed;bottom:16px;left:16px;background:#000c;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+.log{font-family:monospace;font-size:.85em;max-height:180px;overflow:auto;background:#080c1a;padding:8px;border-radius:8px;direction:ltr;text-align:left}
+canvas{background:#050813;border-radius:12px;max-width:100%}
+</style></head><body>
+<header><b id="hn">…</b><span>💰 <span id="hb"></span> م$</span><span>📅 يوم <span id="hd"></span></span><span>⭐ السمعة <span id="hr"></span></span>
+<span>السرعة: <button onclick="spd=15">×1</button><button onclick="spd=150">×10</button><button onclick="spd=1500">×100</button></span></header>
+<nav id="nav"></nav><main id="v">جارٍ التحميل من Supabase…</main><div id="toast"></div>
 <script>
-let headers=[];
-let rows=[];
-let originalHeaders=[];
-let originalRows=[];
-let history=[];
-let distribution=[];
-let currentFileName="DATA";
-let lastPreview=null;
+const U='https://cursiwpgzaisednzpjsi.supabase.co/rest/v1/',K='sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57';
+const H={apikey:K,'Content-Type':'application/json',Prefer:'return=representation'};
+const db=async(p,m='GET',b)=>{const r=await fetch(U+p,{method:m,headers:H,body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(await r.text());return r.status==204?null:r.json()};
+const $=i=>document.getElementById(i),MU=398600.4418,RE=6371;let S={},tab='dash',spd=15,sel=null,logs={};
+const CAT={com:'اتصالات',wx:'طقس ومناخ',eo:'استشعار عن بعد',ocean:'محيطات وبيئة',nav:'ملاحة',hazard:'كوارث وحرائق',tele:'تلسكوبات',deep:'فضاء سحيق',sci:'تجارب علمية'};
+const ORB={LEO:{h:550,i:51,t:'المدار المنخفض LEO (200–2000 كم): الأقرب للأرض، دورة كل ~95 دقيقة وسرعة ~7.6 كم/ث. تكلفة الإطلاق أقل، وفيه محطة ISS.'},
+SSO:{h:700,i:98,t:'المدار الشمسي المتزامن SSO: شبه قطبي يمر بنفس الوقت الشمسي المحلي كل يوم، مثالي للتصوير بإضاءة ثابتة.'},
+MEO:{h:20200,i:55,t:'المدار المتوسط MEO: أقمار الملاحة (GPS)، دورة ~12 ساعة، يتطلب طاقة إطلاق أكبر.'},
+GEO:{h:35786,i:0.1,t:'المدار الجغرافي الثابت GEO: دورة 24 ساعة تطابق دوران الأرض فيبدو القمر ثابتاً فوق نقطة واحدة. أصعب وأغلى في الوصول.'},
+HEO:{h:39000,i:63,t:'المدار الإهليلجي العالي HEO: يبقى طويلاً فوق المناطق القطبية.'},
+L2:{h:1500000,i:0,t:'نقطة لاغرانج L2: على بعد 1.5 مليون كم، موقع هادئ حراريّاً للتلسكوبات العميقة.'}};
+const cap=(r,o)=>({LEO:r.payload_leo,SSO:r.payload_leo*.95,MEO:(r.payload_leo+r.payload_gto)/2,HEO:(r.payload_leo+r.payload_gto)/2,GEO:r.payload_gto,L2:r.payload_gto*.8}[o]);
+const vel=h=>h>1e6?0.2:Math.sqrt(MU/(RE+h)),per=h=>h>1e6?525960:2*Math.PI*Math.sqrt(Math.pow(RE+h,3)/MU)/60;
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.k);t.k=setTimeout(()=>t.style.display='none',3500)};
+const sv=()=>db('agency?id=eq.1','PATCH',{budget:S.ag.budget,day:S.ag.day,sim_min:S.ag.sim_min,reputation:S.ag.reputation});
+const tipB=t=>`<div class="tip">📘 ${t}</div>`;const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;${c?'background:'+c:''}"></i></div>`;
+const act=()=>S.astro.filter(a=>a.status!='متاح');
 
-const $=id=>document.getElementById(id);
-function toast(msg){
- const t=$("toast");t.textContent=msg;t.style.display="block";
- clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2800);
-}
-function snapshot(){
- history.push({headers:[...headers],rows:rows.map(r=>[...r])});
- if(history.length>40)history.shift();
-}
-function undo(){
- if(!history.length)return toast("ما فيه تعديلات سابقة للتراجع");
- const s=history.pop();headers=s.headers;rows=s.rows;distribution=[];
- refresh();toast("تم التراجع عن آخر تعديل");
-}
-function restoreOriginal(){
- if(!originalHeaders.length)return toast("ارفع ملف Excel أولاً");
- if(!confirm("سيتم إلغاء جميع التعديلات الحالية والعودة للملف الأصلي. هل أنت متأكد؟"))return;
- snapshot();headers=[...originalHeaders];rows=originalRows.map(r=>[...r]);distribution=[];
- refresh();toast("تمت استعادة الملف الأصلي");
-}
-$("fileInput").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const data=await file.arrayBuffer();
-  const wb=XLSX.read(data,{type:"array"});
-  const sheet=wb.Sheets[wb.SheetNames[0]];
-  const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
-  if(!matrix.length)throw Error("الملف فارغ");
-  headers=matrix[0].map((v,i)=>String(v||`عمود ${i+1}`));
-  rows=matrix.slice(1).filter(r=>r.some(v=>String(v??"").trim()!=="")).map(r=>headers.map((_,i)=>r[i]??""));
-  originalHeaders=[...headers];originalRows=rows.map(r=>[...r]);
-  history=[];distribution=[];currentFileName=file.name.replace(/\.[^.]+$/,"");
-  $("fileStatus").textContent=file.name;
-  refresh();toast("تم تحميل الملف بنجاح");
- }catch(err){toast("تعذر قراءة الملف: "+err.message)}
- e.target.value="";
-});
-function refresh(){
- renderTable();updateStats();fillSelectors();buildNewRowFields();buildRules();
-}
-function updateStats(){
- $("statRows").textContent=rows.length.toLocaleString("en");
- $("statCols").textContent=headers.length.toLocaleString("en");
- $("statShown").textContent=document.querySelectorAll("#tableContainer tbody tr").length.toLocaleString("en");
- $("statPeople").textContent=distribution.length.toLocaleString("en");
-}
-function renderTable(){
- if(!headers.length){$("tableContainer").innerHTML='<div class="empty">ارفع ملف Excel للبدء</div>';return}
- const q=$("searchInput").value.trim().toLowerCase();
- let html="<table><thead><tr>"+headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")+"<th>إجراء</th></tr></thead><tbody>";
- let count=0;
- rows.forEach((r,i)=>{
-  if(q&&!r.some(v=>String(v).toLowerCase().includes(q)))return;
-  count++;
-  html+="<tr>"+headers.map((h,j)=>`<td><input aria-label="${escapeHTML(h)}" value="${escapeAttr(r[j]??"")}" onchange="editCell(${i},${j},this.value)"></td>`).join("")+
-  `<td><button class="btn danger small" onclick="deleteRow(${i})">حذف</button></td></tr>`;
- });
- html+="</tbody></table>";
- $("tableContainer").innerHTML=count?html:'<div class="empty">لا توجد نتائج مطابقة</div>';
- $("tableInfo").textContent=`يعرض ${count} من أصل ${rows.length} سجل`;
- updateStats();
-}
-function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function escapeAttr(v){return escapeHTML(v)}
-function editCell(i,j,v){
- if(rows[i][j]===v)return;
- snapshot();rows[i][j]=v;distribution=[];updateStats();toast("تم تعديل الخلية");
-}
-function deleteRow(i){
- snapshot();rows.splice(i,1);distribution=[];refresh();toast("تم حذف السجل");
-}
-function fillSelectors(){
- const opts=headers.map((h,i)=>`<option value="${i}">${escapeHTML(h)}</option>`).join("");
- ["sortColumn","editColumn","deleteColumn","renameColumn"].forEach(id=>$(id).innerHTML=opts);
-}
-function buildNewRowFields(){
- $("newRowFields").innerHTML=headers.map((h,i)=>`<div class="field"><label>${escapeHTML(h)}</label><input id="newrow_${i}" placeholder="${escapeAttr(h)}"></div>`).join("");
-}
-function addRow(){
- if(!headers.length)return toast("ارفع ملف أولاً");
- snapshot();rows.push(headers.map((_,i)=>$("newrow_"+i).value));distribution=[];refresh();toast("تمت إضافة السجل");
-}
-function sortData(){
- if(!rows.length)return;
- snapshot();const col=Number($("sortColumn").value),dir=$("sortDirection").value;
- rows.sort((a,b)=>{
-  const x=a[col],y=b[col],nx=Number(x),ny=Number(y);
-  const cmp=x!==""&&y!==""&&Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:String(x??"").localeCompare(String(y??""),"ar",{numeric:true});
-  return dir==="asc"?cmp:-cmp;
- });
- distribution=[];refresh();toast("تم ترتيب البيانات");
-}
-function addColumn(){
- const name=$("newColumnName").value.trim();if(!name)return toast("اكتب اسم العمود");
- if(headers.includes(name))return toast("اسم العمود موجود مسبقاً");
- snapshot();headers.push(name);rows.forEach(r=>r.push(""));$("newColumnName").value="";refresh();toast("تمت إضافة العمود");
-}
-function deleteColumn(){
- if(!headers.length)return;
- const i=Number($("deleteColumn").value);
- if(!confirm(`حذف العمود "${headers[i]}"؟`))return;
- snapshot();headers.splice(i,1);rows.forEach(r=>r.splice(i,1));refresh();toast("تم حذف العمود");
-}
-function renameColumn(){
- const i=Number($("renameColumn").value),name=$("renameValue").value.trim();
- if(!name)return toast("اكتب الاسم الجديد");
- if(headers.some((h,j)=>h===name&&j!==i))return toast("الاسم موجود مسبقاً");
- snapshot();headers[i]=name;$("renameValue").value="";refresh();toast("تم تغيير اسم العمود");
-}
-function addRule(){
- const div=document.createElement("div");div.className="rule";
- div.innerHTML=`<select class="rcol">${headers.map((h,i)=>`<option value="${i}">${escapeHTML(h)}</option>`).join("")}</select>
- <select class="rop">
- <option value="gte">أكبر من أو يساوي</option><option value="gt">أكبر من</option>
- <option value="lte">أصغر من أو يساوي</option><option value="lt">أصغر من</option>
- <option value="eq">يساوي</option><option value="neq">لا يساوي</option>
- <option value="contains">يحتوي على</option><option value="notcontains">لا يحتوي على</option>
- <option value="empty">فارغ</option><option value="notempty">غير فارغ</option>
- <option value="between">بين قيمتين</option></select>
- <input class="rval" placeholder="القيمة">
- <input class="rval2" placeholder="القيمة الثانية" style="display:none">
- <button class="btn danger small" onclick="this.parentElement.remove()">حذف</button>`;
- div.querySelector(".rop").onchange=e=>div.querySelector(".rval2").style.display=e.target.value==="between"?"block":"none";
- $("rules").appendChild(div);
-}
-function buildRules(){
- $("rules").innerHTML="";
- if(headers.length)addRule();
-}
-function getRules(){
- return [...document.querySelectorAll(".rule")].map(el=>({
-  col:Number(el.querySelector(".rcol").value),
-  op:el.querySelector(".rop").value,
-  val:el.querySelector(".rval").value,
-  val2:el.querySelector(".rval2").value
- }));
-}
-function matchesRule(row,r){
- const raw=row[r.col]??"",s=String(raw).trim(),v=r.val.trim();
- const a=Number(raw),b=Number(v);
- switch(r.op){
-  case"empty":return s==="";
-  case"notempty":return s!=="";
-  case"contains":return s.toLowerCase().includes(v.toLowerCase());
-  case"notcontains":return !s.toLowerCase().includes(v.toLowerCase());
-  case"eq":return s.toLowerCase()===v.toLowerCase();
-  case"neq":return s.toLowerCase()!==v.toLowerCase();
-  case"gt":return s!==""&&v!==""&&Number.isFinite(a)&&Number.isFinite(b)?a>b:s>v;
-  case"gte":return s!==""&&v!==""&&Number.isFinite(a)&&Number.isFinite(b)?a>=b:s>=v;
-  case"lt":return s!==""&&v!==""&&Number.isFinite(a)&&Number.isFinite(b)?a<b:s<v;
-  case"lte":return s!==""&&v!==""&&Number.isFinite(a)&&Number.isFinite(b)?a<=b:s<=v;
-  case"between":{
-   const c=Number(r.val2);
-   return s!==""&&v!==""&&r.val2!==""&&Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(c)&&a>=Math.min(b,c)&&a<=Math.max(b,c);
-  }
- }
- return false;
-}
-function matchingIndices(){
- const rules=getRules();if(!rules.length)return [];
- const mode=$("ruleMode").value;
- return rows.map((r,i)=>({r,i})).filter(x=>mode==="and"?rules.every(rule=>matchesRule(x.r,rule)):rules.some(rule=>matchesRule(x.r,rule))).map(x=>x.i);
-}
-function previewDelete(){
- if(!rows.length)return toast("لا توجد بيانات");
- const ids=matchingIndices();lastPreview=ids;
- $("previewResult").textContent=`عدد السجلات الكلي: ${rows.length} — السجلات المطابقة: ${ids.length} — المتبقية بعد الحذف: ${rows.length-ids.length}`;
-}
-function deleteMatching(){
- if(!rows.length)return toast("لا توجد بيانات");
- const ids=matchingIndices();
- if(!ids.length)return toast("ما فيه سجلات مطابقة للشروط");
- if(!confirm(`سيتم حذف ${ids.length} سجل. هل تريد المتابعة؟`))return;
- snapshot();const remove=new Set(ids);rows=rows.filter((_,i)=>!remove.has(i));distribution=[];refresh();
- $("previewResult").textContent=`تم حذف ${ids.length} سجل. المتبقي: ${rows.length}`;
- toast("تم حذف السجلات المطابقة");
-}
-function bulkEdit(){
- if(!rows.length)return;
- const col=Number($("editColumn").value),old=$("oldValue").value,newv=$("newValue").value;
- if(!newv.trim())return toast("اكتب القيمة الجديدة");
- const matches=rows.map((r,i)=>({r,i})).filter(x=>old===""||String(x.r[col]??"")===old);
- if(!matches.length)return toast("لم يتم العثور على قيم مطابقة");
- if(!confirm(`سيتم تعديل ${matches.length} سجل. متابعة؟`))return;
- snapshot();matches.forEach(x=>rows[x.i][col]=newv);distribution=[];refresh();toast(`تم تعديل ${matches.length} سجل`);
-}
-function removeEmptyRows(){
- const n=rows.filter(r=>r.every(v=>String(v??"").trim()==="")).length;
- if(!n)return toast("ما فيه صفوف فارغة");
- snapshot();rows=rows.filter(r=>r.some(v=>String(v??"").trim()!==""));distribution=[];refresh();toast(`تم حذف ${n} صف`);
-}
-function removeDuplicates(){
- const seen=new Set(),before=rows.length;
- const clean=rows.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true});
- const n=before-clean.length;if(!n)return toast("ما فيه سجلات مكررة");
- snapshot();rows=clean;distribution=[];refresh();toast(`تم حذف ${n} سجل مكرر`);
-}
-function makeWorkbook(data,heads=headers){
- const wb=XLSX.utils.book_new();
- const ws=XLSX.utils.aoa_to_sheet([heads,...data]);
- ws["!cols"]=heads.map((h,i)=>({wch:Math.max(14,String(h).length+4,...data.slice(0,100).map(r=>String(r[i]??"").length+2))}));
- XLSX.utils.book_append_sheet(wb,ws,"البيانات");
- return wb;
-}
-function downloadData(data,name,heads=headers){
- const wb=makeWorkbook(data,heads);
- XLSX.writeFile(wb,name.toLowerCase().endsWith(".xlsx")?name:name+".xlsx");
-}
-function downloadAll(){
- if(!headers.length)return toast("ارفع ملف أولاً");
- downloadData(rows,currentFileName+"_DATA.xlsx");toast("بدأ تنزيل الملف");
-}
-function safeName(s){return String(s).trim().replace(/[\\/:*?"<>|]/g,"_").slice(0,70)||"ملف"}
-function shuffle(arr){
- const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
-}
-function distribute(){
- if(!rows.length)return toast("ارفع ملف Excel أولاً");
- const names=[...new Set($("peopleNames").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
- if(!names.length)return toast("اكتب أسماء الأشخاص");
- if(names.length>rows.length)return toast("عدد الأشخاص أكبر من عدد السجلات");
- snapshot();
- const shuffled=shuffle(rows);
- distribution=names.map((name,i)=>({name,rows:[]}));
- shuffled.forEach((r,i)=>distribution[i%names.length].rows.push(r));
- renderDistribution();updateStats();toast("تم التوزيع بنجاح");
-}
-function clearDistribution(){distribution=[];$("distributionResults").innerHTML="لم يتم إجراء توزيع بعد.";updateStats()}
-function renderDistribution(){
- if(!distribution.length){$("distributionResults").textContent="لم يتم إجراء توزيع بعد.";return}
- $("distributionResults").innerHTML=distribution.map((p,i)=>`
- <div class="person">
-  <div><div class="person-name">${escapeHTML(p.name)}</div><div class="muted">${p.rows.length} سجل</div></div>
-  <div class="person-actions">
-   <button class="btn secondary small" onclick="downloadPerson(${i})">تنزيل Excel</button>
-   <button class="btn primary small" onclick="uploadPerson(${i})">رفع ونسخ الرابط</button>
-   <button class="btn light small" onclick="copyPersonLink(${i})">نسخ الرابط</button>
-  </div>
-  <div class="muted" id="link_${i}" style="width:100%;overflow-wrap:anywhere"></div>
- </div>`).join("");
-}
-function downloadPerson(i){
- const p=distribution[i];if(p)downloadData(p.rows,safeName(p.name)+".xlsx");
-}
-async function downloadZip(){
- if(!distribution.length)return toast("سوّ التوزيع أولاً");
- if(!window.JSZip){
-  const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-  script.onload=downloadZip;script.onerror=()=>toast("تعذر تحميل أداة ZIP");document.head.appendChild(script);return;
- }
- const zip=new JSZip();
- distribution.forEach(p=>{
-  const wb=makeWorkbook(p.rows);
-  const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-  zip.file(safeName(p.name)+".xlsx",bytes);
- });
- const blob=await zip.generateAsync({type:"blob"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="DATA_PRO_الملفات.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
-}
-function settings(){
- return {url:$("supabaseUrl").value.trim().replace(/\/+$/,""),key:$("supabaseKey").value.trim(),bucket:$("bucketName").value.trim()};
-}
-function saveSettings(){
- const s=settings();
- if(!s.url||!s.key||!s.bucket)return toast("أكمل جميع الإعدادات");
- try{localStorage.setItem("datapro_settings",JSON.stringify(s));toast("تم حفظ الإعدادات على هذا المتصفح")}catch(e){toast("تعذر حفظ الإعدادات")}
-}
-function loadSettings(){
- try{
-  const s=JSON.parse(localStorage.getItem("datapro_settings")||"null");
-  if(s){$("supabaseUrl").value=s.url;$("supabaseKey").value=s.key;$("bucketName").value=s.bucket}
- }catch(e){}
-}
-async function uploadBlob(blob,path){
- const s=settings();
- if(!s.url||!s.key||!s.bucket)throw Error("أدخل إعدادات Supabase أولاً");
- const endpoint=`${s.url}/storage/v1/object/${encodeURIComponent(s.bucket)}/${path.split("/").map(encodeURIComponent).join("/")}`;
- const res=await fetch(endpoint,{method:"POST",headers:{"apikey":s.key,"Authorization":"Bearer "+s.key,"Content-Type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","x-upsert":"true"},body:blob});
- if(!res.ok){let msg=await res.text();throw Error("فشل الرفع: "+msg.slice(0,250))}
- return `${s.url}/storage/v1/object/public/${encodeURIComponent(s.bucket)}/${path.split("/").map(encodeURIComponent).join("/")}`;
-}
-async function uploadPerson(i){
- const p=distribution[i];if(!p)return;
- const btns=document.querySelectorAll(".person-actions button");
- const btn=btns[i*3+1];if(btn){btn.disabled=true;btn.textContent="جاري الرفع..."}
- try{
-  const wb=makeWorkbook(p.rows);
-  const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-  const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-  const path=`${Date.now()}_${safeName(p.name)}.xlsx`;
-  const url=await uploadBlob(blob,path);
-  p.url=url;
-  $(`link_${i}`).innerHTML=`<a href="${escapeAttr(url)}" target="_blank" rel="noopener">فتح ملف ${escapeHTML(p.name)}</a>`;
-  await navigator.clipboard.writeText(url);
-  toast("تم رفع الملف ونسخ الرابط");
- }catch(e){toast(e.message)}
- finally{if(btn){btn.disabled=false;btn.textContent="رفع ونسخ الرابط"}}
-}
-async function copyPersonLink(i){
- const p=distribution[i];if(!p)return;
- if(!p.url)return toast("ارفع الملف أولاً لإنشاء رابط المشاركة");
- try{await navigator.clipboard.writeText(p.url);toast("تم نسخ الرابط")}
- catch(e){prompt("انسخ الرابط:",p.url)}
-}
-async function testSettings(){
- const s=settings();if(!s.url||!s.key||!s.bucket)return toast("أكمل إعدادات Supabase");
- $("connectionStatus").textContent="جاري فحص الاتصال...";
- try{
-  const res=await fetch(`${s.url}/storage/v1/bucket/${encodeURIComponent(s.bucket)}`,{headers:{"apikey":s.key,"Authorization":"Bearer "+s.key}});
-  if(res.ok)$("connectionStatus").textContent="الاتصال ناجح، وتم العثور على الـ Bucket.";
-  else $("connectionStatus").textContent="تعذر التحقق. تأكد من اسم Bucket والمفتاح والصلاحيات. ("+res.status+")";
- }catch(e){$("connectionStatus").textContent="تعذر الاتصال: "+e.message}
-}
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
- document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
- btn.classList.add("active");$(btn.dataset.tab).classList.add("active");
-}));
-loadSettings();
-</script>
-</body>
-</html>
+async function load(){try{const[a,r,t,s,as,m,i]=await Promise.all(['agency','rockets?order=id','sat_types?order=id','satellites?order=id','astronauts?order=id','missions?order=id','iss'].map(x=>db(x)));
+S={ag:a[0],rockets:r,types:t,sats:s,astro:as,missions:m,iss:i[0]};if(!S.ag||!t.length)throw new Error('نفّذ schema.sql أولاً');sel=S.sats[0]?.id;head();nav();render();setInterval(tick,1000)}
+catch(e){$('v').innerHTML='<div class="card bad">تعذّر الاتصال: '+e.message+'<br>تأكد من تنفيذ ملف schema.sql في Supabase.</div>'}}
+const TABS={dash:'لوحة القيادة',launch:'🚀 الإطلاق',orbit:'🌍 المدارات',feed:'📡 البث المباشر',crew:'👩‍🚀 الرواد',iss:'🛰️ محطة ISS',moon:'🌙 القمر'};
+function nav(){$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';nav();render()">${v}</button>`).join('')}
+function head(){$('hn').textContent=S.ag.name;$('hb').textContent=(+S.ag.budget).toFixed(1);$('hd').textContent=S.ag.day;$('hr').textContent=S.ag.reputation;$('hb').className=S.ag.budget<0?'bad':''}
+
+function pos(s){const T=per(s.alt_km),u=2*Math.PI*(((S.ag.sim_min-s.launched_min)/T+ +s.phase0)%1),i=s.incl*Math.PI/180,lat=Math.asin(Math.sin(i)*Math.sin(u))*180/Math.PI;
+let lon=(s.id*37+Math.atan2(Math.cos(i)*Math.sin(u),Math.cos(u))*180/Math.PI-S.ag.sim_min/4)%360;lon=((lon+540)%360)-180;return{u,lat,lon,T}}
+function region(la,lo){if(Math.abs(la)>62)return la>0?'القطب الشمالي':'القارة القطبية الجنوبية';if(lo<-30&&lo>-170)return'الأمريكيتين';if(lo>=-30&&lo<60)return la>35?'أوروبا':'أفريقيا والشرق الأوسط';if(lo>=60&&lo<150)return'آسيا';return'المحيط الهادئ'}
+const isDay=lon=>Math.cos((lon-(-(S.ag.sim_min/1440*360)%360))*Math.PI/180)>0;
+
+function render(){head();const f={dash,launch,orbit,feed,crew,iss,moon}[tab];$('v').innerHTML=f()}
+function dash(){const act_=S.sats.filter(s=>s.status=='نشط'),inc=act_.reduce((a,s)=>a+ +s.income,0),sal=S.astro.filter(a=>a.status!='متاح').reduce((a,x)=>a+x.salary/30,0);
+return tipB('ابدأ بقمر CubeSat على صاروخ «سهم-1» (15 م$ إجمالاً). الدخل يأتي من الأقمار النشطة ومنح بحثية شهرية، والمصاريف من رواتب الرواد والتشغيل.')+`<div class="grid">
+<div class="card">دخل الأقمار يومياً<h2 class="ok">+${inc.toFixed(2)} م$</h2></div><div class="card">رواتب + تشغيل يومياً<h2 class="bad">−${(sal+.05).toFixed(2)} م$</h2></div>
+<div class="card">أقمار نشطة<h2>${act_.length}</h2></div><div class="card">رواد موظفون<h2>${S.astro.filter(a=>a.status!='متاح').length}</h2></div></div>
+<div class="card"><b>سجل الأقمار</b>${S.sats.map(s=>`<div>${s.name} — <span class="${s.status=='نشط'?'ok':'bad'}">${s.status}</span> <span class="m">(${ORBN(s)})</span></div>`).join('')||'<p class="m">لا توجد أقمار بعد</p>'}</div>`}
+const ORBN=s=>(+s.alt_km).toLocaleString()+' كم';
+
+function launch(){const to=S.types.map(t=>`<option value="${t.id}">${t.name} — ${CAT[t.category]} | ${t.mass_kg} كجم | ${t.cost} م$ | ${t.orbit}</option>`).join(''),ro=S.rockets.map(r=>`<option value="${r.id}">${r.name} (${r.class}) — ${r.cost} م$</option>`).join('');
+setTimeout(prev,0);return`<div class="card"><h3>مركز الإطلاق</h3><p>القمر:<br><select id="st" onchange="prev()">${to}</select></p><p>الصاروخ:<br><select id="sr" onchange="prev()">${ro}</select></p><div id="pv"></div><button onclick="doLaunch()">🚀 إطلاق</button></div>`}
+function prev(){const t=S.types.find(x=>x.id==$('st')?.value),r=S.rockets.find(x=>x.id==$('sr')?.value);if(!t||!r)return;const c=cap(r,t.orbit),h=ORB[t.orbit].h,ok=t.mass_kg<=c;
+$('pv').innerHTML=tipB(ORB[t.orbit].t)+`<p>سعة الصاروخ لهذا المدار: <b class="${ok?'ok':'bad'}">${Math.round(c)} كجم</b> مقابل ${t.mass_kg} كجم<br>السرعة المدارية: ${vel(h).toFixed(2)} كم/ث | الدورة: ${per(h).toFixed(0)} دقيقة | موثوقية: ${(r.reliability*100).toFixed(0)}% | التكلفة الكلية: <b>${(+t.cost+ +r.cost).toFixed(1)} م$</b><br>العمر ${t.life_years} سنة | العائد ~${t.income_per_day} م$/يوم</p>`}
+async function doLaunch(){const t=S.types.find(x=>x.id==$('st').value),r=S.rockets.find(x=>x.id==$('sr').value),cost=+t.cost+ +r.cost;
+if(cost>S.ag.budget)return toast('الميزانية لا تكفي');if(t.mass_kg>cap(r,t.orbit))return toast('الحمولة أكبر من قدرة الصاروخ لهذا المدار');S.ag.budget-=cost;
+if(Math.random()>r.reliability){toast('💥 فشل الإطلاق! ضاعت الحمولة والصاروخ');S.ag.reputation=Math.max(0,S.ag.reputation-3)}
+else{const o=ORB[t.orbit],n=await db('satellites','POST',{type_id:t.id,rocket_id:r.id,name:t.name+' #'+(S.sats.length+1),status:'نشط',alt_km:o.h,incl:o.i+Math.random()*2,phase0:Math.random(),launched_day:S.ag.day,launched_min:S.ag.sim_min,income:t.income_per_day,expires_day:S.ag.day+Math.round(t.life_years*365)});S.sats.push(n[0]);sel=n[0].id;S.ag.reputation+=2;toast('✅ نجح الإطلاق ووصل القمر إلى مداره')}
+await sv();render()}
+
+function orbit(){setTimeout(draw,0);return tipB('كلما ارتفع المدار زادت المسافة وطالت الدورة (قانون كبلر الثالث: T² ∝ a³). المقياس هنا لوغاريتمي.')+'<div class="card"><canvas id="cv" width="380" height="380"></canvas></div>'}
+function draw(){const c=$('cv');if(!c)return;const g=c.getContext('2d'),R=h=>45+28*Math.log10(1+h/100);g.clearRect(0,0,380,380);g.translate(190,190);
+g.fillStyle='#1b6ca8';g.beginPath();g.arc(0,0,38,0,7);g.fill();g.strokeStyle='#27315a';[550,700,20200,35786,39000,1.5e6].forEach(h=>{g.beginPath();g.arc(0,0,R(h),0,7);g.stroke()});
+S.sats.forEach(s=>{const p=pos(s),r=R(s.alt_km);g.fillStyle=s.status=='نشط'?(s.id==sel?'#ffc857':'#52d273'):'#666';g.beginPath();g.arc(r*Math.cos(p.u),r*Math.sin(p.u),s.id==sel?5:3.5,0,7);g.fill()});g.setTransform(1,0,0,1,0,0)}
+
+function feed(){if(!S.sats.length)return'<div class="card">لا توجد أقمار بعد.</div>';const s=S.sats.find(x=>x.id==sel)||S.sats[0],t=S.types.find(x=>x.id==s.type_id),p=pos(s),d=isDay(p.lon),rg=region(p.lat,p.lon),h=+s.alt_km;
+const sc={com:`يمرّر الإشارات بين المحطات الأرضية فوق ${rg}.`,wx:`يلتقط سحباً وجبهات هوائية فوق ${rg}.`,eo:`يصوّر ${d?'مناطق مضاءة بالشمس':'مناطق ليلية (حراري/رادار)'} فوق ${rg}.`,ocean:`يقيس سطح البحر وحرارته أسفل ${rg}.`,nav:`يبث إشارات توقيت دقيقة إلى مستقبلات ${rg}.`,hazard:`يمسح ${rg} بحثاً عن حرائق وزلازل.`,tele:`يرصد الفضاء بعيداً عن الأرض، ${d?'الشمس خلف الدرع':'الأرض في الخلفية'}.`,deep:'يراقب الشمس/الفضاء السحيق من L2.',sci:`تجارب تُجرى الآن أثناء المرور فوق ${rg}.`}[t.category];
+const L=logs[s.id]=logs[s.id]||[];if(!L.length||L.at(-1).tick!=Math.floor(S.ag.sim_min/60))L.push({tick:Math.floor(S.ag.sim_min/60),m:`[يوم ${S.ag.day}] ${p.lat.toFixed(1)}°, ${p.lon.toFixed(1)}° — ${rg} — إشارة ${(80+Math.random()*19).toFixed(0)}%`});if(L.length>30)L.shift();
+return`<div class="card"><select onchange="sel=+this.value;render()">${S.sats.map(x=>`<option value="${x.id}" ${x.id==s.id?'selected':''}>${x.name}</option>`).join('')}</select></div>
+<div class="grid"><div class="card">الموقع<br><b>${p.lat.toFixed(2)}° / ${p.lon.toFixed(2)}°</b><br>${rg} ${d?'☀️ نهار':'🌙 ليل'}</div><div class="card">الارتفاع<br><b>${h.toLocaleString()} كم</b></div><div class="card">السرعة<br><b>${vel(h).toFixed(2)} كم/ث</b></div><div class="card">الدورة<br><b>${p.T.toFixed(0)} د</b></div>
+<div class="card">الطاقة (بطارية)${bar(Math.round(60+30*Math.sin(p.u*(d?1:1))))} <span class="m">${d?'تشحن بالألواح':'تتفرغ في ظل الأرض'}</span></div><div class="card">الحالة<br><b class="${s.status=='نشط'?'ok':'bad'}">${s.status}</b><br>ينتهي عمره في يوم ${s.expires_day}</div></div>
+<div class="card">🎥 <b>المشهد المباشر:</b> ${sc}</div><div class="log">${L.map(x=>x.m).join('<br>')}</div>`}
+
+function crew(){return tipB('يحتاج الرائد إلى تدريب ≥60 لمهام ISS و≥80 لرحلات القمر. كل تدريب يكلّف 1 م$ ويرفع الجاهزية 10 نقاط. الراتب شهري.')+'<div class="grid">'+S.astro.map(a=>`<div class="card"><b>${a.name}</b><br><span class="m">${a.specialty} | ${a.status} | راتب ${a.salary} م$/شهر</span><br>الصحة${bar(a.health)}التدريب${bar(a.training,'var(--a)')}<br>
+${a.status=='متاح'?`<button onclick="hire(${a.id})">توظيف</button>`:a.status=='نشط'?`<button onclick="train(${a.id})">تدريب (1 م$)</button><button onclick="fire(${a.id})">تسريح</button>`:'<span class="m">في مهمة</span>'}</div>`).join('')+'</div>'}
+async function upA(a,b){Object.assign(a,b);await db('astronauts?id=eq.'+a.id,'PATCH',b);render()}
+const hire=id=>upA(S.astro.find(a=>a.id==id),{status:'نشط'}),fire=id=>upA(S.astro.find(a=>a.id==id),{status:'متاح'});
+async function train(id){const a=S.astro.find(x=>x.id==id);if(S.ag.budget<1)return toast('لا توجد ميزانية');if(a.training>=100)return;S.ag.budget--;await sv();upA(a,{training:Math.min(100,a.training+10)})}
+const ready=m=>S.astro.filter(a=>a.status=='نشط'&&a.training>=m);
+const chk=(l,n)=>l.length?l.map(a=>`<label><input type="checkbox" class="${n}" value="${a.id}"> ${a.name} (${a.training})</label>`).join('<br>'):'<span class="m">لا يوجد رواد مؤهلون — وظّف ودرّب أولاً</span>';
+const picked=n=>[...document.querySelectorAll('.'+n+':checked')].map(x=>+x.value);
+
+function iss(){const i=S.iss;return tipB('تدور المحطة على ~408 كم بسرعة 7.66 كم/ث (دورة 92.6 دقيقة) وتفقد ارتفاعاً تدريجياً بسبب الاحتكاك الجوي، لذا تحتاج لإمداد ودفع دوري. الالتحام يتم بمطابقة المدار ثم الاقتراب البطيء وملاءمة السرعة.')+`<div class="grid"><div class="card">الطاقم<h2>${i.crew}</h2></div><div class="card">الإمدادات<h2 class="${i.supplies_days<10?'bad':''}">${Math.floor(i.supplies_days)} يوم</h2></div><div class="card">الطاقة<h2>${Math.round(i.power_pct)}%</h2></div><div class="card">تجارب منجزة<h2>${i.experiments}</h2></div></div>
+<div class="card"><button onclick="supply()">📦 صاروخ إمداد (40 م$، +60 يوماً)</button></div><div class="card"><b>إرسال طاقم (90 م$) — حتى 4 رواد</b><br>${chk(ready(60),'ic')}<br><button onclick="sendCrew()">إرسال</button>${i.crew?'<button onclick="retCrew()">إعادة الطاقم</button>':''}</div>`}
+async function supply(){if(S.ag.budget<40)return toast('الميزانية لا تكفي');S.ag.budget-=40;S.iss.supplies_days=+S.iss.supplies_days+60;await db('iss?id=eq.1','PATCH',{supplies_days:S.iss.supplies_days});await sv();render()}
+async function sendCrew(){const ids=picked('ic');if(!ids.length||ids.length>4)return toast('اختر 1–4 رواد');if(S.ag.budget<90)return toast('الميزانية لا تكفي');S.ag.budget-=90;for(const id of ids)await db('astronauts?id=eq.'+id,'PATCH',{status:'على ISS'}),S.astro.find(a=>a.id==id).status='على ISS';S.iss.crew+=ids.length;await db('iss?id=eq.1','PATCH',{crew:S.iss.crew});await sv();render()}
+async function retCrew(){for(const a of S.astro.filter(a=>a.status=='على ISS')){a.status='نشط';a.training=Math.min(100,a.training+8);await db('astronauts?id=eq.'+a.id,'PATCH',{status:'نشط',training:a.training})}S.iss.crew=0;await db('iss?id=eq.1','PATCH',{crew:0});toast('عاد الطاقم بسلام وزادت خبرتهم');render()}
+
+const PH=[[1,'إطلاق إلى مدار LEO'],[2,'حرق الحقن عبر القمري TLI (ΔV≈3.1 كم/ث)'],[5,'عبور ~384,400 كم'],[6,'حرق الدخول لمدار القمر LOI (ΔV≈0.9)'],[7,'الهبوط (ΔV≈1.9 كم/ث)'],[9,'العمل على السطح'],[10,'الإقلاع والالتقاء'],[12,'العودة والدخول الجوي بسرعة ~11 كم/ث']];
+function moon(){const rk=S.rockets.filter(r=>r.payload_moon>=25000),cur=S.missions.filter(m=>m.kind=='moon'&&m.status=='جارية');
+return tipB('رحلة القمر تتطلب صاروخاً فائق الثقل قادراً على إرسال ≥25 طن نحو القمر، ومركبة هبوط، وطاقماً من 3 رواد (تدريب ≥80). التكلفة: الصاروخ + 300 م$. المكافأة 1500 م$.')+
+cur.map(m=>`<div class="card">🌙 ${m.title}${bar(m.progress/m.duration*100,'var(--y)')}المرحلة: <b>${(PH.find(p=>m.progress<p[0])||PH.at(-1))[1]}</b></div>`).join('')+
+`<div class="card"><p>الصاروخ: <select id="mr">${rk.map(r=>`<option value="${r.id}">${r.name} — ${r.cost} م$</option>`).join('')}</select></p><b>الطاقم (3):</b><br>${chk(ready(80),'mc')}<br><button onclick="goMoon()">🚀 إطلاق Artemis-Sim</button></div>`+
+S.missions.filter(m=>m.kind=='moon'&&m.status!='جارية').map(m=>`<div class="card m">${m.title} — ${m.status}</div>`).join('')}
+async function goMoon(){const ids=picked('mc'),r=S.rockets.find(x=>x.id==$('mr').value);if(ids.length!=3)return toast('اختر 3 رواد بالضبط');const c=300+ +r.cost;if(c>S.ag.budget)return toast('تحتاج '+c+' م$');S.ag.budget-=c;
+for(const id of ids){S.astro.find(a=>a.id==id).status='في مهمة';await db('astronauts?id=eq.'+id,'PATCH',{status:'في مهمة'})}
+if(Math.random()>r.reliability){S.ag.reputation=Math.max(0,S.ag.reputation-10);ids.forEach(id=>upA(S.astro.find(a=>a.id==id),{status:'نشط'}));toast('💥 فشل الإطلاق؛ نجا الطاقم بنظام الإنقاذ')}
+else{const m=(await db('missions','POST',{title:'مهمة هبوط قمري #'+(S.missions.length+1),kind:'moon',status:'جارية',progress:0,duration:12,crew:ids,reward:1500,started_day:S.ag.day}))[0];S.missions.push(m);toast('انطلقت المهمة!')}await sv();render()}
+
+async function dayTick(){const a=S.ag;a.day++;let inc=0;for(const s of S.sats.filter(s=>s.status=='نشط')){inc+=+s.income;if(a.day>=s.expires_day){s.status='منتهي';db('satellites?id=eq.'+s.id,'PATCH',{status:'منتهي'});toast(s.name+' انتهى عمره التشغيلي')}}
+inc-=S.astro.filter(x=>x.status!='متاح').reduce((q,x)=>q+x.salary/30,0)+.05;const i=S.iss;if(i.crew){i.supplies_days-=1;inc+=i.crew*.4;if(a.day%10==0){i.experiments+=i.crew;}if(i.supplies_days<=0){toast('⚠️ نفدت إمدادات ISS!');i.crew=0;S.astro.filter(x=>x.status=='على ISS').forEach(x=>{x.status='نشط'})}}
+if(a.day%30==0){const g=2+a.reputation*.1;inc+=g;toast('🎓 منحة بحثية '+g.toFixed(1)+' م$')}a.budget=+a.budget+inc;
+for(const m of S.missions.filter(m=>m.status=='جارية')){m.progress++;if(m.progress>=m.duration){const ok=Math.random()<.9;m.status=ok?'نجحت':'فشلت';if(ok){a.budget+=m.reward;a.reputation+=20;toast('🎉 هبط الطاقم على القمر وعاد! +'+m.reward+' م$')}else{a.reputation=Math.max(0,a.reputation-15);toast('❌ فشلت المهمة في مرحلة العودة')}
+m.crew.forEach(id=>{const x=S.astro.find(z=>z.id==id);x.status='نشط';db('astronauts?id=eq.'+id,'PATCH',{status:'نشط',training:Math.min(100,x.training+(ok?15:0))})})}db('missions?id=eq.'+m.id,'PATCH',{status:m.status,progress:m.progress})}
+db('iss?id=eq.1','PATCH',{crew:i.crew,supplies_days:i.supplies_days,experiments:i.experiments}).catch(()=>{});await sv();if(['dash','iss','moon','crew'].includes(tab))render()}
+let busy=0;async function tick(){const before=Math.floor(S.ag.sim_min/1440);S.ag.sim_min=+S.ag.sim_min+spd;head();if(Math.floor(S.ag.sim_min/1440)>before&&!busy){busy=1;try{await dayTick()}catch(e){}busy=0}if(tab=='orbit')draw();if(tab=='feed')render()}
+load();
+</script></body></html>
